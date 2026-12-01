@@ -382,11 +382,15 @@
       "id": "sticky-header",
       "kind": "signature",
       "classes": [
-        "sl-header"
+        "sl-header",
+        "sl-header__mark",
+        "sl-header__dot"
       ],
       "roleVars": [
         "--slc-canvas",
-        "--slc-border-subtle"
+        "--slc-border-subtle",
+        "--slc-text",
+        "--slc-accent"
       ]
     },
     {

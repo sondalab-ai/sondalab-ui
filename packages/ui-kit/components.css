@@ -1977,6 +1977,31 @@ textarea.sl-field__input { resize: vertical; min-height: 4.5rem; line-height: va
   backdrop-filter: saturate(140%) blur(10px);
   border-bottom: 1px solid var(--slc-border-subtle);
 }
+/* The product's mark in a page header: the page-header form of the workbench
+   title bar's mark (.sl-titlebar__mark / __dot in workbench.css), with the
+   same declarations, so a product's name reads the same in its header and
+   in its title bar. The display face, 700 at 15px, tracked -0.04em, then a
+   5px dot of the accent, a child sitting 1px up. It is not the Sondalab
+   wordmark or the lockup, which stay the brand's (L3).
+     <span class="sl-header__mark">spexr<span class="sl-header__dot" aria-hidden="true"></span></span> */
+.sl-header__mark {
+  flex: none;
+  font-family: var(--sl-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--slc-text);
+}
+.sl-header__dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-inline-start: var(--sl-space-1);
+  translate: 0 -1px;
+  border-radius: 50%;
+  background-color: var(--slc-accent);
+}
 
 .sl-invert {
   background: var(--slc-text);
