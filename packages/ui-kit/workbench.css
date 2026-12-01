@@ -107,8 +107,6 @@
 }
 .sl-titlebar__r { justify-content: flex-end; gap: var(--sl-space-2, 0.5rem); }
 .sl-titlebar__menu { flex: none; }
-/* The page-header form, .sl-header__mark / __dot in components.css, carries
-   these same declarations; keep the two pairs equal. */
 .sl-titlebar__mark {
   flex: none;
   font-family: var(--sl-font-display);
