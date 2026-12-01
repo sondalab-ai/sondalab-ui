@@ -109,7 +109,7 @@
 .sl-titlebar__menu { flex: none; }
 .sl-titlebar__mark {
   flex: none;
-  font-family: var(--sl-font-display, system-ui, sans-serif);
+  font-family: var(--sl-font-display);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.04em;
@@ -120,8 +120,8 @@
   display: inline-block;
   width: 5px;
   height: 5px;
-  margin-inline-start: var(--sl-space-1, 0.25rem);
-  vertical-align: 1px;
+  margin-inline-start: var(--sl-space-1);
+  translate: 0 -1px;
   border-radius: 50%;
   background-color: var(--slc-accent);
 }
