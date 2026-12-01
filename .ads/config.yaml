@@ -26,6 +26,7 @@ review:
 # Budgets per risk class are built in and count tokens of every kind, cache
 # reads included; usd is 0, no dollar limit. To change one, for example:
 # budgets: {low: {tokens: 6000000, usd: 1}}
+budgets: {default: {tokens: 10000000}, trivial: {tokens: 2000000}, low: {tokens: 6000000}, medium: {tokens: 10000000}}
 budget_auto_grants: 3
 # Memory is on: the agents that assess and review read the team notes in
 # .ads/memory/, and the team adds what it learns from each fix. To turn it off:
