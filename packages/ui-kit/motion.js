@@ -274,6 +274,65 @@ export function dissolveOut(el, recipe, opts) {
   return run(el, recipe, 'out', opts);
 }
 
+/* ── overlay helpers ──────────────────────────────────────────────────────
+   Open and close a dialog, toast or tooltip through its recipe. Open shows
+   the element in the same task, then dissolves it in; close dissolves it out,
+   then hides it in the same task as the resolution, so it never shows again
+   unmasked. A later helper (or dissolve) on the same element cancels the
+   earlier one, which resolves false and leaves the state to the later call.
+   Under reduced motion or a zero duration token the change is immediate. The
+   helpers are optional: without them the kit's CSS fade stays the fallback. */
+
+function showDialog(el) {
+  if (el.open) return;
+  if (typeof el.showModal === 'function') el.showModal();
+  else el.open = true;
+}
+
+function hideDialog(el) {
+  if (!el.open) return;
+  if (typeof el.close === 'function') el.close();
+  else el.open = false;
+}
+
+function showHidden(el) {
+  el.hidden = false;
+}
+
+function hideHidden(el) {
+  el.hidden = true;
+}
+
+function opener(recipe, show) {
+  return (el) => {
+    if (!el || !el.style) return Promise.reject(new TypeError('motion.js: an element is required'));
+    show(el);
+    return dissolveIn(el, recipe);
+  };
+}
+
+function closer(recipe, hide) {
+  return async (el) => {
+    if (!el || !el.style) throw new TypeError('motion.js: an element is required');
+    const done = await dissolveOut(el, recipe);
+    if (done) hide(el);
+    return done;
+  };
+}
+
+/** Show a <dialog> with showModal(), then dissolve it in. Resolves true when landed, false when cancelled. */
+export const openDialog = opener('dialog', showDialog);
+/** Dissolve a <dialog> out, then close() it. Resolves true when closed, false when cancelled (it stays open). */
+export const closeDialog = closer('dialog', hideDialog);
+/** Unhide a toast, then dissolve it in. Resolves true when landed, false when cancelled. */
+export const openToast = opener('toast', showHidden);
+/** Dissolve a toast out, then hide it. Resolves true when hidden, false when cancelled. */
+export const closeToast = closer('toast', hideHidden);
+/** Unhide a tooltip, then dissolve it in. Resolves true when landed, false when cancelled. */
+export const openTooltip = opener('tooltip', showHidden);
+/** Dissolve a tooltip out, then hide it. Resolves true when hidden, false when cancelled. */
+export const closeTooltip = closer('tooltip', hideHidden);
+
 /* ── the agent-is-working family ──────────────────────────────────────────
    Three quiet states for work an agent is doing: a thinking matrix while it
    is busy, blocks that replace a skeleton as they arrive, and an image that
