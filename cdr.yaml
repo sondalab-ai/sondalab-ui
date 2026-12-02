@@ -1,0 +1,47 @@
+id: CDR-0011
+type: feature
+title: 'Add the agent-is-working family to ui-kit motion: mountThinking, revealBlocks, loadMosaic'
+intent: 'Add mountThinking, revealBlocks and loadMosaic to packages/ui-kit/motion.js, with types in motion.d.ts, built on dither-core.js (bayerAt, CONTROL_CELL_PX) and the existing dissolveIn and skeleton recipe. mountThinking(el) draws an 8x3 matrix of 2px cells with a 1px gap while el or its closest aria-busy ancestor has aria-busy=true (MutationObserver starts and stops it). Step n turns cell i,j on when u > bayerAt(i,j), with u = 1 - ((n - i) mod 8)/8, one step per --sl-motion-mid. On cells use --slc-text-muted, off cells a 10% mix of --slc-text, never the accent. When busy ends it clears and hides. Under reduced motion or a zero step it shows one still frame. Add .sl-thinking and .sl-thinking__cell to components.css, with a plain sans label in --slc-text-muted written by the host. revealBlocks(container, blocks) hides the skeleton, then dissolves each block in with dissolveIn and the skeleton recipe, passing the index so --sl-motion-stagger orders them. It unhides each block in the same task as its dissolve, and resolves when every block has landed. loadMosaic(canvas, src) draws in two passes on 2px cells in Bayer order at device pixel ratio: an 8px mosaic dithers in over the empty canvas, then the full image over the mosaic. Each pass takes --sl-motion-slow on --sl-motion-ease. It sets aria-busy=true on the canvas while running and false once landed. Under reduced motion the image appears at once. The 8x3 matrix and the 8px mosaic block stay named constants in motion.js. Record the family as an agent-is-working entry in docs/design-language.md L4 and packages/ui-kit/agent/catalog.md, with one html example per state and catalog.json. Regenerate with npm run gen:tokens. Add a replayable three-state demo to showcase/index.html.'
+rationale: motion.js currently ships the dither dissolve, MASKS, RECIPES (including skeleton) and the motion tokens, but no thinking indicator, block reveal or image loader. The owner chose the quiet variant for each state, so all three build on the existing dither-core and token machinery, with no new tokens and no dependency changes.
+scope:
+  - packages/ui-kit/motion.js
+  - packages/ui-kit/motion.d.ts
+  - packages/ui-kit/components.css
+  - packages/ui-kit/agent/catalog.md
+  - packages/ui-kit/agent/catalog.json
+  - packages/ui-kit/agent/DESIGN.md
+  - packages/ui-kit/agent/**
+  - docs/design-language.md
+  - showcase/index.html
+  - packages/ui-kit/scripts/**
+  - scripts/**
+constraints:
+  - Colours only from --slc role-vars; timing only from --sl-motion tokens.
+  - No blur, no spinner, no figurative art, no new --sl- tokens.
+  - Do not change sondalab.tokens.json or packages/ui-kit/package.json; do not bump the version or publish.
+  - Do not write DESIGN.md at the repository root; tests read packages/ui-kit/agent/DESIGN.md.
+  - Constants with no token (8x3 matrix, 8px mosaic block) stay named constants in motion.js.
+  - No literal colour or duration in motion.js, so sl-audit stays clean.
+acceptance_criteria:
+  - motion.js exports mountThinking, revealBlocks and loadMosaic, and motion.d.ts declares all three.
+  - mountThinking renders 8x3 .sl-thinking__cell elements of 2px with a 1px gap only while the element or its closest aria-busy ancestor has aria-busy=true. When busy ends it clears and hides.
+  - In mountThinking, cell i,j is on at step n exactly when 1 - ((n - i) mod 8)/8 > bayerAt(i,j), and the step interval reads --sl-motion-mid.
+  - On cells resolve to --slc-text-muted and off cells to a 10% mix of --slc-text; no accent colour is used.
+  - Under reduced motion, or when --sl-motion-mid resolves to zero, mountThinking shows one still frame and sets no interval.
+  - revealBlocks hides the skeleton, unhides each block in the same task as its dissolveIn call using the skeleton recipe and the block index, and resolves only after every block has landed.
+  - loadMosaic draws an 8px mosaic pass and then a full-image pass, each over --sl-motion-slow on --sl-motion-ease, in Bayer order on 2px cells at devicePixelRatio. It sets aria-busy true during the run and false after the image lands.
+  - Under reduced motion loadMosaic draws the final image at once.
+  - components.css defines .sl-thinking and .sl-thinking__cell using only --slc role-vars and --sl-motion tokens, and sl-audit passes.
+  - An agent-is-working entry exists in docs/design-language.md L4 and agent/catalog.md with an html example per state and a catalog.json record, and the catalog audit passes. npm run gen:tokens leaves no diff.
+  - showcase/index.html has a replayable demo of the three states.
+  - packages/ui-kit/package.json and sondalab.tokens.json are unchanged, and no DESIGN.md exists at the repo root.
+risk:
+  declared: medium
+requires: []
+relates_to:
+  - text:0fc04f98d29e
+side_effects:
+  - none
+rollback_plan: 'Revert the commit. The change is additive: new exports, CSS classes, docs and a demo, and no existing behavior changes.'
+author: assessor
+created_at: "2026-12-02T19:43:55.947Z"
