@@ -48,6 +48,25 @@ export declare function dissolveIn(el: HTMLElement, recipe: MotionRecipe, opts?:
 export declare function dissolveOut(el: HTMLElement, recipe: MotionRecipe, opts?: MotionOptions): Promise<boolean>;
 
 /**
+ * Show a <dialog> with showModal() in the same task, then dissolve it in on the
+ * dialog recipe. Resolves true when landed, false when a later call cancelled it.
+ */
+export declare function openDialog(el: HTMLDialogElement): Promise<boolean>;
+/**
+ * Dissolve a <dialog> out on the dialog recipe, then close() it in the same task.
+ * Resolves true when closed, false when a later call cancelled it (it stays open).
+ */
+export declare function closeDialog(el: HTMLDialogElement): Promise<boolean>;
+/** Unhide a toast in the same task, then dissolve it in. Resolves true when landed, false when cancelled. */
+export declare function openToast(el: HTMLElement): Promise<boolean>;
+/** Dissolve a toast out, then set hidden in the same task. Resolves true when hidden, false when cancelled. */
+export declare function closeToast(el: HTMLElement): Promise<boolean>;
+/** Unhide a tooltip in the same task, then dissolve it in. Resolves true when landed, false when cancelled. */
+export declare function openTooltip(el: HTMLElement): Promise<boolean>;
+/** Dissolve a tooltip out, then set hidden in the same task. Resolves true when hidden, false when cancelled. */
+export declare function closeTooltip(el: HTMLElement): Promise<boolean>;
+
+/**
  * Draw the 8x3 thinking matrix (2px cells, 1px gap) in `el` while `el`, or its
  * closest ancestor with aria-busy, has aria-busy="true"; one step per
  * --sl-motion-mid, one still frame under reduced motion or a zero step. When
