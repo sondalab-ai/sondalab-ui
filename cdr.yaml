@@ -1,0 +1,36 @@
+id: CDR-0007
+type: feature
+title: Add sl-header__mark and sl-header__dot product mark to ui-kit
+intent: 'Add .sl-header__mark and .sl-header__dot to packages/ui-kit/components.css for a product name inside .sl-header. Copy the declarations of .sl-titlebar__mark and .sl-titlebar__dot from packages/ui-kit/workbench.css as they are on main (font-family var(--sl-font-display) with system-ui fallback, weight 700, 15px, letter-spacing -0.04em, nowrap, colour --slc-text; dot 5px round in --slc-accent, inline-block, margin-inline-start var(--sl-space-1, 0.25rem), vertical-align 1px, fallbacks kept). Record it: add the mark with an html example to the sl-header entry in packages/ui-kit/agent/catalog.md and to catalog.json; add it to the L3 Title bar entry in docs/design-language.md as the page-header form of the product mark; in scripts/gen-design-md.mjs make the Product mark rule in DESIGN.md name sl-header__mark and sl-header__dot; regenerate outputs with npm run gen:tokens (also refreshes packages/ui-kit/agent/design-language.md). Show it in showcase/index.html in one sl-header with data-sl-product set. Add new tests that compare the header mark/dot declarations with the title bar ones read from workbench.css, without changing the title bar.'
+rationale: Requested as plain text
+scope:
+  - packages/ui-kit/components.css
+  - packages/ui-kit/agent/**
+  - docs/design-language.md
+  - scripts/gen-design-md.mjs
+  - scripts/header-mark.test.mjs
+  - showcase/index.html
+  - DESIGN.md
+constraints:
+  - Do not edit packages/ui-kit/workbench.css or scripts/titlebar.test.mjs
+  - No new --sl- tokens; no change to sondalab.tokens.json
+  - Do not bump the package version or publish
+acceptance_criteria:
+  - components.css declares .sl-header__mark with the same declarations (property and value, fallbacks included) as .sl-titlebar__mark in workbench.css
+  - components.css declares .sl-header__dot with the same declarations as .sl-titlebar__dot in workbench.css, including margin-inline-start var(--sl-space-1, 0.25rem) and vertical-align 1px
+  - packages/ui-kit/workbench.css and scripts/titlebar.test.mjs are byte-identical to main
+  - catalog.md sl-header entry mentions sl-header__mark and sl-header__dot with an html example, and catalog.json lists them
+  - docs/design-language.md L3 Title bar entry names the header mark as the page-header form of the product mark
+  - generated DESIGN.md Product mark rule names sl-header__mark and sl-header__dot, and npm run gen:tokens leaves no diff after running
+  - showcase/index.html contains one sl-header with data-sl-product set holding sl-header__mark and sl-header__dot
+  - No new --sl- token is added, sondalab.tokens.json is unchanged, sl-audit passes, sl-lockup and the sondalab wordmark rules are unchanged, package version is unchanged
+risk:
+  declared: low
+requires: []
+relates_to:
+  - text:44099f2f9bcf
+side_effects:
+  - none
+rollback_plan: Revert the commit; the change is additive CSS, docs and generated files, and the title bar is untouched.
+author: assessor
+created_at: "2026-12-02T08:41:50.538Z"
