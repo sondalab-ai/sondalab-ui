@@ -273,3 +273,280 @@ export function dissolveIn(el, recipe, opts) {
 export function dissolveOut(el, recipe, opts) {
   return run(el, recipe, 'out', opts);
 }
+
+/* ── the agent-is-working family ──────────────────────────────────────────
+   Three quiet states for work an agent is doing: a thinking matrix while it
+   is busy, blocks that replace a skeleton as they arrive, and an image that
+   loads through a mosaic. All three are on the 2px CONTROL_CELL_PX and the
+   Bayer matrix, colour only from the --slc-* roles (in components.css for
+   the matrix; the image brings its own), timing only from the motion tokens. */
+
+/** The thinking matrix: 8 columns by 3 rows of cells. No token carries it. */
+const THINKING_COLS = 8;
+const THINKING_ROWS = 3;
+
+/** The mosaic pass's block, in CSS px. No token carries it. */
+const MOSAIC_BLOCK_PX = 8;
+
+/** Is cell (i, j) of the thinking matrix on at step n? A wave that is full at
+ *  column n mod 8 and thins through the Bayer threshold behind it. */
+function thinkingOn(i, j, n) {
+  const back = (((n - i) % THINKING_COLS) + THINKING_COLS) % THINKING_COLS;
+  return 1 - back / THINKING_COLS > bayerAt(i, j);
+}
+
+/**
+ * Draw the thinking matrix in `el` while `el`, or its closest ancestor that
+ * carries aria-busy, has aria-busy="true". It steps once per --sl-motion-mid;
+ * under reduced motion, or a zero step, it shows one still frame. When busy
+ * ends the cells are removed and `el` is hidden. Returns a function that stops
+ * watching and removes the cells.
+ */
+export function mountThinking(el) {
+  if (!el || !el.ownerDocument) throw new TypeError('motion.js: mountThinking needs an element');
+  const doc = el.ownerDocument;
+  const view = doc.defaultView || globalThis;
+  const setI = view.setInterval || globalThis.setInterval;
+  const clearI = view.clearInterval || globalThis.clearInterval;
+
+  let matrix = null;
+  let cells = [];
+  let timer = null;
+  let step = 0;
+  let active = false;
+
+  const source = () => (typeof el.closest === 'function' && el.closest('[aria-busy]')) || el;
+  const busy = () => source().getAttribute?.('aria-busy') === 'true';
+
+  const paint = () => {
+    for (const c of cells) c.node.toggleAttribute('data-on', thinkingOn(c.i, c.j, step));
+  };
+  const stopTimer = () => {
+    if (timer !== null) clearI.call(view, timer);
+    timer = null;
+  };
+  const clear = () => {
+    stopTimer();
+    active = false;
+    matrix?.remove();
+    matrix = null;
+    cells = [];
+  };
+  const start = () => {
+    active = true;
+    el.hidden = false;
+    matrix = doc.createElement('span');
+    matrix.className = 'sl-thinking__matrix';
+    matrix.setAttribute('aria-hidden', 'true');
+    for (let j = 0; j < THINKING_ROWS; j++) {
+      for (let i = 0; i < THINKING_COLS; i++) {
+        const node = doc.createElement('span');
+        node.className = 'sl-thinking__cell';
+        matrix.append(node);
+        cells.push({ node, i, j });
+      }
+    }
+    el.prepend(matrix);
+    step = 0;
+    paint();
+    const ms = num(token(view, el, MID));
+    if (reducedMotion(view) || !(ms > 0) || typeof setI !== 'function') return;
+    timer = setI.call(view, () => {
+      step = (step + 1) % THINKING_COLS;
+      paint();
+    }, ms);
+  };
+  const sync = () => {
+    if (busy()) {
+      if (!active) start();
+    } else {
+      if (active) clear();
+      el.hidden = true;
+    }
+  };
+
+  const MO = view.MutationObserver || globalThis.MutationObserver;
+  let observer = null;
+  if (typeof MO === 'function') {
+    // Watch the whole document's aria-busy, so the indicator follows its
+    // closest busy ancestor even when that ancestor is set later.
+    observer = new MO(sync);
+    observer.observe(doc.documentElement || el, { attributes: true, attributeFilter: ['aria-busy'], subtree: true });
+  }
+  sync();
+
+  return () => {
+    observer?.disconnect();
+    clear();
+  };
+}
+
+/**
+ * Replace the skeleton in `container` with `blocks`: hide every .sl-skeleton
+ * in it, then dissolve each block in on the skeleton recipe with its index,
+ * so --sl-motion-stagger orders them. Each block is unhidden in the same task
+ * as its dissolveIn call. Resolves when every block has landed: true, or
+ * false when a later dissolve on one of them cancelled it.
+ */
+export async function revealBlocks(container, blocks) {
+  if (!container) throw new TypeError('motion.js: revealBlocks needs a container');
+  const skeletons = typeof container.querySelectorAll === 'function' ? container.querySelectorAll('.sl-skeleton') : [];
+  for (const s of skeletons) s.hidden = true;
+  const list = Array.from(blocks || []);
+  const landed = await Promise.all(
+    list.map((block, index) => {
+      block.hidden = false;
+      return dissolveIn(block, 'skeleton', { index });
+    }),
+  );
+  return landed.every(Boolean);
+}
+
+/* The 64 positions of one 8x8 tile in the order the Bayer matrix fills them:
+   ORDER[l] is the cell whose threshold is (l + 0.5) / 64, so level k shows
+   ORDER[0..k-1], as levelCells(k) does. */
+const ORDER = (() => {
+  const out = [];
+  for (let j = 0; j < TILE_CELLS; j++) {
+    for (let i = 0; i < TILE_CELLS; i++) out[Math.round(bayerAt(i, j) * LEVELS - 0.5)] = [i, j];
+  }
+  return out;
+})();
+
+const loading = new WeakMap();
+
+function loadImage(view, src) {
+  const Img = view.Image || globalThis.Image;
+  if (typeof Img !== 'function') return Promise.reject(new TypeError('motion.js: no Image in this environment'));
+  const img = new Img();
+  img.decoding = 'async';
+  return new Promise((resolve, reject) => {
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`motion.js: could not load ${src}`));
+    img.src = src;
+  });
+}
+
+/**
+ * Load `src` into `canvas` in two passes on 2px cells at the device pixel
+ * ratio, each dithered in through the Bayer order over --sl-motion-slow on
+ * --sl-motion-ease: an 8px mosaic of the image over the empty canvas, then
+ * the image itself over the mosaic. aria-busy is "true" on the canvas while it
+ * runs and "false" once the image has landed. Under reduced motion the image
+ * is drawn at once. Resolves true when it has landed, false when a later
+ * loadMosaic on the same canvas replaced it.
+ */
+export async function loadMosaic(canvas, src) {
+  if (!canvas || typeof canvas.getContext !== 'function') throw new TypeError('motion.js: loadMosaic needs a canvas');
+  const doc = canvas.ownerDocument;
+  const view = doc?.defaultView || globalThis;
+  const ticket = {};
+  loading.set(canvas, ticket);
+  const current = () => loading.get(canvas) === ticket;
+  canvas.setAttribute('aria-busy', 'true');
+  const land = () => {
+    if (current()) {
+      loading.delete(canvas);
+      canvas.setAttribute('aria-busy', 'false');
+    }
+  };
+
+  let img;
+  try {
+    img = await loadImage(view, src);
+  } catch (err) {
+    land();
+    throw err;
+  }
+  if (!current()) return false;
+
+  const dpr = view.devicePixelRatio || 1;
+  const w = canvas.clientWidth || img.naturalWidth || img.width;
+  const h = canvas.clientHeight || Math.round((w * (img.naturalHeight || img.height)) / (img.naturalWidth || img.width || 1));
+  const W = Math.max(1, Math.round(w * dpr));
+  const H = Math.max(1, Math.round(h * dpr));
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    land();
+    return true;
+  }
+
+  const raf = view.requestAnimationFrame || globalThis.requestAnimationFrame;
+  if (reducedMotion(view) || typeof raf !== 'function' || !(num(token(view, canvas, SLOW)) > 0)) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(img, 0, 0, W, H);
+    land();
+    return true;
+  }
+
+  const layer = () => {
+    const c = doc.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    return c;
+  };
+  // The mosaic: the image at one pixel per 8px block, drawn back up unsmoothed.
+  const bw = Math.max(1, Math.ceil(w / MOSAIC_BLOCK_PX));
+  const bh = Math.max(1, Math.ceil(h / MOSAIC_BLOCK_PX));
+  const small = doc.createElement('canvas');
+  small.width = bw;
+  small.height = bh;
+  small.getContext('2d').drawImage(img, 0, 0, bw, bh);
+  const mosaic = layer();
+  const mctx = mosaic.getContext('2d');
+  mctx.imageSmoothingEnabled = false;
+  mctx.drawImage(small, 0, 0, bw * MOSAIC_BLOCK_PX * dpr, bh * MOSAIC_BLOCK_PX * dpr);
+  const full = layer();
+  full.getContext('2d').drawImage(img, 0, 0, W, H);
+
+  const cell = CONTROL_CELL_PX * dpr;
+  const cols = Math.ceil(W / cell);
+  const rows = Math.ceil(H / cell);
+
+  /** Draw the cells of levels [from, to) from `source`, clipped to those cells. */
+  const reveal = (source, from, to) => {
+    if (to <= from) return;
+    ctx.save();
+    ctx.beginPath();
+    for (let l = from; l < to; l++) {
+      const [ti, tj] = ORDER[l];
+      for (let cj = tj; cj < rows; cj += TILE_CELLS) {
+        for (let ci = ti; ci < cols; ci += TILE_CELLS) ctx.rect(ci * cell, cj * cell, cell, cell);
+      }
+    }
+    ctx.clip();
+    ctx.drawImage(source, 0, 0);
+    ctx.restore();
+  };
+
+  const pass = (source) =>
+    new Promise((resolve) => {
+      let start = null;
+      let level = 0;
+      const tick = (ts) => {
+        if (!current()) return resolve(false);
+        if (reducedMotion(view)) {
+          reveal(source, level, LEVELS);
+          return resolve(true);
+        }
+        const now = Number.isFinite(ts) ? ts : (view.performance || globalThis.performance).now();
+        if (start === null) start = now;
+        const dur = num(token(view, canvas, SLOW));
+        const p = dur > 0 ? Math.min(1, (now - start) / dur) : 1;
+        const k = p >= 1 ? LEVELS : Math.min(LEVELS, Math.max(level, Math.round(easing(token(view, canvas, EASE))(p) * LEVELS)));
+        reveal(source, level, k);
+        level = k;
+        if (level >= LEVELS) return resolve(true);
+        raf.call(view, tick);
+      };
+      raf.call(view, tick);
+    });
+
+  ctx.clearRect(0, 0, W, H);
+  if (!(await pass(mosaic))) return false;
+  if (!(await pass(full))) return false;
+  land();
+  return true;
+}

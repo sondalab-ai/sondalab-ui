@@ -1425,6 +1425,32 @@ q-0d9e   <span class="sl-term-block__err">✗</span> err    5m</pre>
           </div>
         </div>
       </div>
+      <!-- Agent is working (motion.js): mountThinking puts an sl-thinking__matrix
+           of 8 x 3 sl-thinking__cell squares before the sl-thinking label while
+           its host is busy; revealBlocks and loadMosaic below. -->
+      <h3 id="agent-working-title" style="margin-top: var(--sl-space-6)">Agent is working</h3>
+      <p class="cap">motion.js · mountThinking while aria-busy, revealBlocks after a skeleton, loadMosaic for an image; 2px cells in Bayer order on --sl-motion-* tokens, no accent, no spinner</p>
+      <button class="sl-btn sl-btn--ghost sl-btn--sm" id="agent-replay" type="button">Replay the three states</button>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--sl-space-5); margin-top: var(--sl-space-4); align-items: start">
+        <div id="agent-think-host" aria-busy="false">
+          <p class="cap">thinking · one step per mid, while aria-busy is true</p>
+          <p class="sl-thinking" id="agent-think" hidden>Reading 4 files</p>
+        </div>
+        <div>
+          <p class="cap">blocks arrive · the skeleton hides, each block dissolves in at the stagger</p>
+          <div id="agent-blocks" aria-busy="false">
+            <div class="sl-skeleton" style="height: 1rem; width: 70%; margin-bottom: var(--sl-space-2)" aria-hidden="true"></div>
+            <div class="sl-skeleton" style="height: 1rem; width: 55%" aria-hidden="true"></div>
+            <p style="margin: 0 0 var(--sl-space-2)" hidden>Found 3 call sites</p>
+            <p style="margin: 0 0 var(--sl-space-2)" hidden>Patched resolve.ts</p>
+            <p style="margin: 0" hidden>Checks pass</p>
+          </div>
+        </div>
+        <div>
+          <p class="cap">an image loads · an 8px mosaic, then the image, each over slow</p>
+          <canvas id="agent-mosaic" style="display: block; width: 8rem; height: 8rem; border-radius: var(--sl-radius-sm)" role="img" aria-label="The Sondalab monogram"></canvas>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1509,6 +1535,45 @@ q-0d9e   <span class="sl-term-block__err">✗</span> err    5m</pre>
       ]);
     }
     byId("motion-replay").addEventListener("click", replay);
+  </script>
+  <script type="module">
+    // Agent is working: the three quiet states. Replay sets the thinking host
+    // busy, reveals the blocks after a skeleton, loads the image through its
+    // mosaic, then ends the busy state, which hides the thinking matrix.
+    import { mountThinking, revealBlocks, loadMosaic } from "../packages/ui-kit/motion.js";
+    const byId = (id) => document.getElementById(id);
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const IMAGE = "../packages/ui-kit/assets/sondalab-avatar-ink.png";
+
+    const thinkHost = byId("agent-think-host");
+    mountThinking(byId("agent-think"));
+
+    const blocks = byId("agent-blocks");
+    function resetBlocks() {
+      for (const s of blocks.querySelectorAll(".sl-skeleton")) s.hidden = false;
+      for (const p of blocks.querySelectorAll("p")) p.hidden = true;
+    }
+
+    let running = false;
+    async function replay() {
+      if (running) return;
+      running = true;
+      try {
+        resetBlocks();
+        thinkHost.setAttribute("aria-busy", "true");
+        blocks.setAttribute("aria-busy", "true");
+        await wait(1200);
+        await Promise.all([
+          revealBlocks(blocks, blocks.querySelectorAll("p")).then(() => blocks.setAttribute("aria-busy", "false")),
+          loadMosaic(byId("agent-mosaic"), IMAGE),
+        ]);
+      } finally {
+        thinkHost.setAttribute("aria-busy", "false");
+        running = false;
+      }
+    }
+    byId("agent-replay").addEventListener("click", replay);
+    loadMosaic(byId("agent-mosaic"), IMAGE);
   </script>
   <script>
     // A mixed box is a DOM property, not markup: there is no indeterminate attribute.

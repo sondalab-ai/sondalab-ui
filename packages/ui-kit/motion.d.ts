@@ -46,3 +46,31 @@ export declare function dissolveIn(el: HTMLElement, recipe: MotionRecipe, opts?:
  * mask is removed on resolution: hide or remove the element straight after the await.
  */
 export declare function dissolveOut(el: HTMLElement, recipe: MotionRecipe, opts?: MotionOptions): Promise<boolean>;
+
+/**
+ * Draw the 8x3 thinking matrix (2px cells, 1px gap) in `el` while `el`, or its
+ * closest ancestor with aria-busy, has aria-busy="true"; one step per
+ * --sl-motion-mid, one still frame under reduced motion or a zero step. When
+ * busy ends the cells are removed and `el` is hidden. Returns a function that
+ * stops watching and removes the cells.
+ */
+export declare function mountThinking(el: HTMLElement): () => void;
+
+/**
+ * Hide every .sl-skeleton in `container`, then unhide and dissolve in each
+ * block on the skeleton recipe, ordered by --sl-motion-stagger. Resolves when
+ * every block has landed: true, or false when one was cancelled.
+ */
+export declare function revealBlocks(
+  container: ParentNode,
+  blocks: Iterable<HTMLElement> | ArrayLike<HTMLElement>,
+): Promise<boolean>;
+
+/**
+ * Load an image into a canvas in two dithered passes on 2px cells at the
+ * device pixel ratio: an 8px mosaic, then the image, each over
+ * --sl-motion-slow on --sl-motion-ease. aria-busy is "true" on the canvas while
+ * it runs and "false" once landed; under reduced motion the image is drawn at
+ * once. Resolves true when it has landed, false when a later call replaced it.
+ */
+export declare function loadMosaic(canvas: HTMLCanvasElement, src: string): Promise<boolean>;

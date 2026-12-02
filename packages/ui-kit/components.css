@@ -3704,3 +3704,33 @@ a.sl-breadcrumb__item:hover { color: var(--slc-accent-text); }
 [data-sl-theme="high-contrast"] .sl-card.sl-card--bezel {
   box-shadow: 0 0 0 1px var(--slc-border-strong);
 }
+
+/* THE THINKING MATRIX (sl-thinking), the agent-is-working family. The host
+   writes a plain label in the sans, in the muted ink; mountThinking() in
+   motion.js puts an 8 by 3 matrix of 2px cells with a 1px gap before it while
+   the host, or its closest aria-busy ancestor, is busy, and hides the host
+   when the work ends. An on cell is the muted ink, an off cell a tenth of the
+   ink over the ground: never the accent, and no spinner. The step is timed in
+   motion.js from the mid motion token. */
+.sl-thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sl-space-2, 0.5rem);
+  font-family: var(--sl-font-sans, system-ui, sans-serif);
+  font-size: var(--sl-text-sm, 0.8125rem);
+  color: var(--slc-text-muted);
+}
+.sl-thinking[hidden] { display: none; }
+.sl-thinking__matrix {
+  display: inline-grid;
+  grid-template-columns: repeat(8, 2px);
+  grid-template-rows: repeat(3, 2px);
+  gap: 1px;
+  flex: none;
+}
+.sl-thinking__cell {
+  width: 2px;
+  height: 2px;
+  background: color-mix(in srgb, var(--slc-text) 10%, transparent);
+}
+.sl-thinking__cell[data-on] { background: var(--slc-text-muted); }

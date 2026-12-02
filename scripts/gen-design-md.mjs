@@ -230,6 +230,7 @@ const COMPONENT_PURPOSE = {
   pagination: "Page links; the current page is a tile with the seam.",
   "empty-state": "The message of an empty panel: a title and a body.",
   skeleton: "A placeholder block while content loads.",
+  "agent-is-working": "The quiet states of an agent at work: the thinking matrix while it is busy, blocks that replace a skeleton, and an image that loads through a mosaic, from `motion.js`.",
   stat: "A figure with its micro label; the value is set in the pixel face.",
   nav: "A sidebar navigation of grouped items with counts; the current item is a tile with the seam.",
   list: "Rows of items with meta; the selected row is a tile with the seam, and `--dense` tightens the rows.",

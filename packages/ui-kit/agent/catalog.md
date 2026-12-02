@@ -417,6 +417,41 @@ A placeholder block for content that has not arrived. **Static** — it does not
 ```
 Consumes: `--slc-text`. Do: size it to the content it stands in for, give the block `aria-hidden="true"`, and carry the real loading state on the container's `aria-busy`. Don't: animate it. A shimmer is ambient motion that means nothing, and L6 switches off an effect that means nothing — the same rule that forbids an ambient glitch on a control. Where a surface genuinely needs to say *work is running*, that is the aurora's busy reading, bound to `aria-busy`. Do: put the busy aurora (`sl-fx-aurora sl-fx-aurora--wide`) on the skeleton's *container*, never on the individual bars — one operation is loading, not three — and require `data-sl-fx-live="busy"` with `aria-busy="true"` on that same container: the aurora renders the state, it never *is* the state.
 
+### Agent is working — `sl-thinking` (`__matrix` · `__cell`)
+The agent-is-working family: three quiet states for work an agent is doing, all on the 2px control cell and the Bayer matrix of `dither-core.js`, timed only by the motion tokens, and none of them a spinner or a blur. Each needs the optional `motion.js`; without it the host shows its label and the content simply appears. Substrate: **R** App/IDE, **A** Page.
+
+**Thinking.** `mountThinking(el)` puts an `sl-thinking__matrix` of 8 x 3 `sl-thinking__cell` squares, 2px with a 1px gap, before the host's own label while the host, or its closest ancestor with `aria-busy`, has `aria-busy="true"`. A wave steps across it once per `--sl-motion-mid`: cell i, j is on at step n when 1 - ((n - i) mod 8) / 8 is above its Bayer threshold. An on cell is `--slc-text-muted`, an off cell 10% of `--slc-text`, never the accent. When busy ends the cells go and the host is hidden; under reduced motion, or when `--sl-motion-mid` is zero, it shows one still frame. The label is plain sans in the muted ink, written by the host in sentence case.
+```html
+<p class="sl-thinking" aria-busy="true">Reading 4 files</p>
+<script type="module">
+  import { mountThinking } from "@sondalab/ui-kit/motion.js";
+  mountThinking(document.querySelector(".sl-thinking"));
+</script>
+```
+**Blocks arrive.** `revealBlocks(container, blocks)` hides every `sl-skeleton` in the container, then unhides each block in the same task as its `dissolveIn` on the skeleton recipe, passing its index so `--sl-motion-stagger` orders them, and resolves when every block has landed.
+```html
+<div id="answer" aria-busy="true">
+  <div class="sl-skeleton" style="height: 1rem; width: 60%" aria-hidden="true"></div>
+  <p hidden>Resolved 128 probes</p>
+  <p hidden>Cache hit on 61 of them</p>
+</div>
+<script type="module">
+  import { revealBlocks } from "@sondalab/ui-kit/motion.js";
+  const answer = document.getElementById("answer");
+  await revealBlocks(answer, answer.querySelectorAll("p"));
+  answer.setAttribute("aria-busy", "false");
+</script>
+```
+**An image loads.** `loadMosaic(canvas, src)` draws two passes on 2px cells at the device pixel ratio, in Bayer order: an 8px mosaic of the image dithers in over the empty canvas, then the image itself over the mosaic, each over `--sl-motion-slow` on `--sl-motion-ease`. The canvas carries `aria-busy="true"` while it runs and `"false"` once the image has landed; under reduced motion the image is drawn at once.
+```html
+<canvas id="preview" style="width: 16rem; height: 16rem" role="img" aria-label="Generated preview"></canvas>
+<script type="module">
+  import { loadMosaic } from "@sondalab/ui-kit/motion.js";
+  loadMosaic(document.getElementById("preview"), "/preview.png");
+</script>
+```
+Consumes: `--slc-text-muted`, `--slc-text`. Do: keep one thinking matrix per operation, on the element that names it, and let `aria-busy` drive it rather than calling it on and off. Don't: colour the matrix with the accent, put a second indicator beside it, or use the mosaic for an image that is already in the cache.
+
 ### Stat — `sl-stat` (`__value` · `__label`)
 A single measured figure with its caption. Substrate: **R** App/Page, **N/A** IDE.
 ```html
