@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // sl-audit — deterministic Sondalab design-system compliance audit.
 // Checks only what is decidable from CSS text (colour value-equality, tier
-// consistency). Judgement-level rules (missing labels, editorial voice,
+// consistency, and the advisory motion-tokens check: literal durations where
+// L4 asks for --sl-motion-fast|mid|slow). Judgement-level rules (missing labels, editorial voice,
 // layout composition) are out of scope by design — they belong to the
 // sl-ds-auditor subagent. See design-system-agentic-spec.md.
 //
@@ -314,6 +315,134 @@ export function auditAccentDerivation(css, { accentBases = new Set(), file = "" 
   return findings;
 }
 
+// --- motion tokens (advisory) ---------------------------------------------
+
+/* L4: a duration comes from --sl-motion-fast|mid|slow, never a literal. The
+   check reads the four properties that carry a duration: transition,
+   transition-duration, animation, animation-duration. A duration that is a
+   motion step, or a calc() of one, passes; so does any other var(), because its
+   value lives in a custom property and a custom-property declaration is not a
+   duration this check reads (`--sl-motion-fast: 120ms` is the token itself).
+   In a shorthand only the FIRST time is the duration; the second is a delay,
+   which is out of scope. Advisory: the level comes from the matrix's
+   motion-tokens row, A unless the substrate says otherwise, N/A reports nothing. */
+const MOTION_DECL_RE = /(?<![\w-])(transition|transition-duration|animation|animation-duration)\s*:\s*([^;{}]*)/g;
+const MOTION_STEP_RE = /var\(\s*--sl-motion-(?:fast|mid|slow)(?![\w-])/;
+const TIME_LITERAL_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:ms|s)$/i;
+const TIME_INSIDE_RE = /(?<![\w.-])((?:\d+\.?\d*|\.\d+))(ms|s)(?![\w-])/i;
+const MOTION_FAST_MS = 120;
+
+/** Split `text` on `sep` (a regex testing one character) at paren depth 0,
+ * keeping each part's offset into `text`. Empty parts are dropped. */
+function splitTopLevel(text, sep) {
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  const push = (end) => {
+    const raw = text.slice(start, end);
+    const lead = raw.length - raw.trimStart().length;
+    const t = raw.trim();
+    if (t) parts.push({ text: t, start: start + lead });
+  };
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === "(") depth++;
+    else if (ch === ")") depth = Math.max(0, depth - 1);
+    else if (depth === 0 && sep.test(ch)) {
+      push(i);
+      start = i + 1;
+    }
+  }
+  push(text.length);
+  return parts;
+}
+
+/** Whether one shorthand component is a time: a literal, a math function, or
+ * a var() that is a motion step or falls back to a time. */
+function isTimeComponent(tok) {
+  if (TIME_LITERAL_RE.test(tok)) return true;
+  if (/^(?:calc|min|max|clamp)\(/i.test(tok)) return true;
+  if (/^var\(/i.test(tok)) return MOTION_STEP_RE.test(tok) || TIME_INSIDE_RE.test(tok);
+  return false;
+}
+
+/** The literal a duration component is written in, in ms, or null when the
+ * component is on a token (a motion step, or any other custom property). */
+function literalDurationMs(tok) {
+  if (MOTION_STEP_RE.test(tok)) return null;
+  if (/^var\(/i.test(tok)) return null;
+  const m = TIME_INSIDE_RE.exec(tok);
+  if (!m) return null;
+  const ms = parseFloat(m[1]) * (m[2].toLowerCase() === "s" ? 1000 : 1);
+  return ms === 0 && TIME_LITERAL_RE.test(tok) ? null : { ms, text: m[0] };
+}
+
+/** The selector prelude of the rule that holds `index`, from comment-blanked text. */
+function enclosingPrelude(text, index) {
+  let depth = 0;
+  for (let i = index - 1; i >= 0; i--) {
+    const ch = text[i];
+    if (ch === "}") depth++;
+    else if (ch === "{") {
+      if (depth > 0) depth--;
+      else {
+        let j = i - 1;
+        while (j >= 0 && !"{};".includes(text[j])) j--;
+        return text.slice(j + 1, i).trim();
+      }
+    }
+  }
+  return "";
+}
+
+/** The token a duration should use, named by what the motion is for. */
+function motionAdvice(selector, prop, layer, ms) {
+  const sel = selector.toLowerCase();
+  if (/skeleton|reveal|shimmer/.test(sel))
+    return "var(--sl-motion-slow) (reveal or skeleton)";
+  if (/dialog|toast|tooltip|popover|starting-style/.test(sel))
+    return "var(--sl-motion-mid) with var(--sl-motion-enter) (arrival: dialog, toast, tooltip)";
+  if (/(?<![\w-])infinite(?![\w-])/i.test(layer)) {
+    const n = Math.max(1, Math.round(ms / MOTION_FAST_MS));
+    return `calc(var(--sl-motion-fast) * ${n}) (ambient loop)`;
+  }
+  if (/:hover|:active|press/.test(sel))
+    return "var(--sl-motion-fast) (hover or press)";
+  return "var(--sl-motion-mid) with var(--sl-motion-ease) (state change)";
+}
+
+/** Advisory motion-tokens check: literal durations, one finding each. */
+export function auditMotionTokens(css, { matrix = null, substrate = null, file = "" } = {}) {
+  const level = matrix?.rules?.["motion-tokens"]?.[substrate] ?? "A";
+  if (level === "N/A") return [];
+  const text = blankComments(css);
+  const findings = [];
+  for (const m of text.matchAll(MOTION_DECL_RE)) {
+    const prop = m[1];
+    const value = m[2];
+    const valueStart = m.index + m[0].length - value.length;
+    const shorthand = prop === "transition" || prop === "animation";
+    for (const layer of splitTopLevel(value, /,/)) {
+      const comps = splitTopLevel(layer.text, /\s/);
+      const durations = shorthand ? comps.filter((c) => isTimeComponent(c.text)).slice(0, 1) : comps;
+      for (const d of durations) {
+        const lit = literalDurationMs(d.text);
+        if (!lit) continue;
+        const offset = valueStart + layer.start + d.start;
+        const selector = enclosingPrelude(text, m.index);
+        findings.push({
+          rule: "motion-tokens",
+          level,
+          file,
+          line: text.slice(0, offset).split("\n").length,
+          message: `literal duration ${lit.text} in ${prop} — use ${motionAdvice(selector, prop, layer.text, lit.ms)}`,
+        });
+      }
+    }
+  }
+  return findings;
+}
+
 // --- audit ----------------------------------------------------------------
 
 function levelFor(matrix, rule, substrate) {
@@ -396,6 +525,9 @@ export function auditCss({
     accentColorStrings(accentEntry).map((s) => colorBase(normalizeColor(s))),
   );
   findings.push(...auditAccentDerivation(css, { accentBases, file }));
+
+  // motion-tokens — advisory (A): literal durations instead of --sl-motion-*.
+  findings.push(...auditMotionTokens(css, { matrix, substrate, file }));
 
   return {
     file,
