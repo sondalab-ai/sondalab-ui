@@ -1358,6 +1358,17 @@ q-0d9e   <span class="sl-term-block__err">✗</span> err    5m</pre>
     </section>
   </main>
 
+  <!-- A product's page header: sl-header with the product mark (sl-header__mark
+       and its accent dot), the page-header form of the title bar's mark. Static
+       here, so the demo does not stick over the page; a product's own header
+       keeps the class's sticky position. -->
+  <header class="sl-header" data-sl-product="spexr" style="position: static">
+    <div class="wrap" style="display: flex; align-items: center; gap: 1rem; padding-block: 0.9rem">
+      <span class="sl-header__mark">spexr<span class="sl-header__dot" aria-hidden="true"></span></span>
+      <span class="cap">sl-header · sl-header__mark · sl-header__dot — a product's name in its page header, as the title bar sets it</span>
+    </div>
+  </header>
+
   <footer>
     <div class="wrap">
       <p class="cap">Sondalab Design Language — reference implementation. Consumes <b>@sondalab/ui-kit</b> tokens + themes (Tier A). Spec: <b>docs/design-language.md</b>. Status: PoC implemented (not delivered).</p>
@@ -1506,5 +1517,4 @@ q-0d9e   <span class="sl-term-block__err">✗</span> err    5m</pre>
     glowField(document.getElementById("field"), document.querySelector(".hero-sec"));
     glowField(document.getElementById("art-field"), document.getElementById("art-field-cell"));
   </script>
-</body>
-</html>
+<!-- The body and html end tags are left implied: both are optional in HTML. -->

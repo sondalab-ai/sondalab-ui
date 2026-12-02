@@ -1067,14 +1067,22 @@ Caps running text at the ~63ch measure. `--sl-measure` is a convention, not a to
 ```
 Consumes: nothing — layout only. Do: put it on the text container, not on a grid cell that also holds a figure. Don't: let prose run full-bleed; L1 caps the measure for a reason.
 
-### Sticky translucent header — `sl-header`
+### Sticky translucent header — `sl-header` (`__mark` · `__dot`)
 The house header: sticky, translucent over the page ground, a 1px bottom rule. The lockup left, micro-label meta and sentence-case controls right. Substrate: **R** App/Page, **N/A** IDE.
 ```html
 <header class="sl-header">
   <div class="sl-wrap"> … </div>
 </header>
 ```
-Consumes: `--slc-canvas`, `--slc-border-subtle`. Do: put a `sl-wrap` inside it, so the translucency reaches the viewport edge and only the content is inset. Don't: use an opaque header, or a drop-shadow instead of the 1px rule.
+**Product mark — `sl-header__mark` · `sl-header__dot`.** A product's own page names the product in its header with the page-header form of the title bar's mark (`sl-titlebar__mark`): the same declarations, the display face, 700 at 15px, tracked -0.04em, with `sl-header__dot`, a 5px dot of the accent, a child sitting 1px up. The dot is the accent in effect where the header sits, so it is the product's on a page whose root carries that product's accent.
+```html
+<header class="sl-header" data-sl-product="spexr">
+  <div class="sl-wrap">
+    <span class="sl-header__mark">spexr<span class="sl-header__dot" aria-hidden="true"></span></span>
+  </div>
+</header>
+```
+Consumes: `--slc-canvas`, `--slc-border-subtle`, `--slc-text`, `--slc-accent`. The mark is the product's name, not the Sondalab wordmark (`sl-wordmark`) or the lockup (`sl-lockup`), which are the brand's. Do: put a `sl-wrap` inside it, so the translucency reaches the viewport edge and only the content is inset. Don't: use an opaque header, or a drop-shadow instead of the 1px rule.
 
 ### Inversion band — `sl-invert`
 A full-width block flipped to paper-on-ink. It punctuates rhythm and marks the thesis or the primary call to action; at least one per long page is idiomatic. Substrate: **R** Page, **A** App, **N/A** IDE.
