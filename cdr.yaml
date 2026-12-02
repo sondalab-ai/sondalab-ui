@@ -1,0 +1,41 @@
+id: CDR-0014
+type: feature
+title: 'motion.js: swapContent dissolve for text and icon swaps'
+intent: 'Add a `swap` recipe (in and out: --sl-motion-fast / --sl-motion-ease, no shift) to RECIPES and export `swapContent(el, update)` from packages/ui-kit/motion.js. It dissolves el out, calls update(el) in the same task as the out phase ends, then dissolves el in on the same element (no clone, no move). It resolves true when the in phase has landed, false when a later dissolve or swap on the same element cancelled it. Under reduced motion or a zero duration token, update(el) runs at once and it resolves true. If update throws, el dissolves back in with its old content and the promise rejects with that error. A second swap on the same element makes the first resolve false and runs from the current mask level. Make the smallest change to run() so a recipe without `shift` gets no translate, and the six existing recipes behave unchanged. Add two showcase demos in the motion section (a counter that steps on click, an icon button swapping a copy icon and a check; no copy-prompt button). Document swapContent in the motion part of agent/catalog.md and in L4 of docs/design-language.md, then run `npm run gen:tokens` to regenerate agent/DESIGN.md and agent/design-language.md. In scripts/motion-helpers.cdr0012.test.mjs append ''swap'' to the recipe-name list at line 146 and change nothing else.'
+rationale: motion.js has dissolveIn/dissolveOut and overlay helpers, but nothing for changing content in place. Every recipe has a shift and run() always writes translate, so the no-shift swap needs a small guard in run(). When a swap starts while another is running, the mask level must carry over, so the current level has to be read from the cancelled run.
+scope:
+  - packages/ui-kit/motion.js
+  - packages/ui-kit/showcase/index.html
+  - packages/ui-kit/agent/catalog.md
+  - packages/ui-kit/agent/DESIGN.md
+  - packages/ui-kit/agent/design-language.md
+  - docs/design-language.md
+  - scripts/motion-helpers.cdr0012.test.mjs
+constraints:
+  - Do not change packages/ui-kit/package.json, the README changelog or sondalab.tokens.json.
+  - Do not create a root DESIGN.md.
+  - Do not add segmented or disclosure helpers.
+  - Do not add a copy-prompt button to any showcase card.
+  - scripts/motion.cdr0008.test.mjs, overlay-motion.test.mjs, sl-audit-motion.cdr0009.test.mjs and effects-js.test.mjs must pass unchanged.
+  - Nothing fades opacity, no blur, and no colour or duration literals; timing comes from the motion tokens only.
+acceptance_criteria:
+  - RECIPES has a `swap` key whose in and out are ['--sl-motion-fast','--sl-motion-ease'] and which has no shift; the six existing recipes are unchanged.
+  - swapContent is exported; with a stubbed rAF and tokens, it calls update(el) once after the out phase ends, then dissolves in, and resolves true. The element is the same node and no mask or translate is left on it.
+  - During a swap no translate other than none is ever written to the element.
+  - Under prefers-reduced-motion, or with a zero --sl-motion-fast, update(el) runs before the promise resolves and it resolves true.
+  - When update throws, the promise rejects with that error, and the element is dissolved back in and ends with no mask left.
+  - A second swapContent on the same element while one runs makes the first resolve false, and the second starts from the current mask level.
+  - A dissolveIn or dissolveOut on the element during a swap makes the swap resolve false.
+  - The recipe list asserted in motion-helpers.cdr0012.test.mjs equals the previous list with 'swap' appended; motion.cdr0008, overlay-motion, sl-audit-motion.cdr0009 and effects-js tests pass unchanged.
+  - The showcase motion section contains a counter demo and an icon-swap demo that call swapContent, and no copy-prompt button was added.
+  - catalog.md and docs/design-language.md L4 mention swapContent, and agent/DESIGN.md and agent/design-language.md match the output of `npm run gen:tokens`.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/sondalab-ui#163
+side_effects:
+  - none
+rollback_plan: Revert the commit. swapContent and the swap recipe are additive, and the only change to existing code is the no-shift guard in run().
+author: assessor
+created_at: "2026-12-02T21:58:18.799Z"
