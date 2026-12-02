@@ -868,8 +868,9 @@ a.sl-statusbar__item { text-decoration: none; }
 /* The spinner, CSS only: one cell that fills and drains through the dither
    burst ` ░▒▓█▓▒░` (tui spinner.frames), 100ms a frame (spinner.intervalMs),
    in prompt. Still (reduced motion, or no CSS animation) it shows the full
-   frame `█`. The duration is the tui token's, frames x interval, not an L4
-   motion step, so it does not scale with --sl-motion-*. */
+   frame `█`. The duration is the tui token's, frames x interval (800ms),
+   written as an ambient loop on --sl-motion-fast (L4, motion-tokens):
+   120ms x 20 / 3 is the same 800ms while the token is 120ms. */
 .sl-term-block__spin {
   display: inline-block;
   width: 1ch;
