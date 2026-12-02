@@ -1179,6 +1179,34 @@ mountArt(); // optional: without it the stylesheet's static pictures show
 
 Consumes: `--slc-text`, `--slc-accent-text`. The pieces that can sit under text (field 7%, corner 22%, void 22% of the ink) are tested to keep secondary text at 4.5:1 on a solid cell of their paint, over the host's own fill, on the canvas and the surface, both themes, every registered product in Tier A and in the site's product subtree (`scripts/art.test.mjs`). Tier B is not covered: a Tier B page maps its own secondary text, which the kit cannot read. The marks beside text (eyebrow glyph, both rules, the composition, the poster) are not bound by it and keep their own paint. Do: one or two pieces per screen, where there is room. Don't: put a piece where a number or a label must be found at a glance, or change its tone in a product (the contrast test holds the kit's shares, not yours).
 
+## Motion (opt-in, `motion.js`)
+
+The kit's transition material is the 2px dither dissolve: an element enters or leaves through the 8x8 Bayer matrix of `dither-core.js` on the 2px control cell, while it moves a few pixels. Blur is never transition material. `motion.js` is optional: without it every component works and simply shows or hides with no motion.
+
+```js
+import { dissolveIn, dissolveOut } from "@sondalab/ui-kit/motion.js";
+
+dialog.showModal();
+await dissolveIn(dialog, "dialog");
+
+if (await dissolveOut(dialog, "dialog")) dialog.close(); // hide in the same task as the await
+```
+
+Each call returns a promise that resolves `true` at the end, or `false` when a later call on the same element cancelled it. When it resolves the element carries no mask and no offset from the motion. Under `prefers-reduced-motion: reduce` the element lands in its final state at once and no mask is applied. One eased progress drives the mask level (0 to 64 cells of every 16px tile, precomputed once as 65 `crispEdges` SVG tiles, repeated with `mask-clip: no-clip` so the shadow dissolves too) and the move; the duration, the curve and the distance are read from the tokens on every frame.
+
+The six recipes, all from existing tokens:
+
+| Recipe | In | Out | Move |
+|---|---|---|---|
+| `dialog` | `--sl-motion-mid`, `--sl-motion-enter` | `--sl-motion-mid`, `--sl-motion-ease` | rises `--sl-motion-shift-md` |
+| `toast` | `--sl-motion-mid`, `--sl-motion-enter` | `--sl-motion-mid`, `--sl-motion-ease` | rises `--sl-motion-shift-md` |
+| `tooltip` | `--sl-motion-mid`, `--sl-motion-enter` | `--sl-motion-fast`, `--sl-motion-ease` | rises `--sl-motion-shift-sm` |
+| `segmented` | `--sl-motion-mid`, `--sl-motion-ease` | `--sl-motion-mid`, `--sl-motion-ease` | the old item dissolves out and the new one in, each sliding `--sl-motion-shift-sm` toward the new item (`{ direction: 1 \| -1 }`) |
+| `disclosure` | `--sl-motion-mid`, `--sl-motion-enter` | `--sl-motion-fast`, `--sl-motion-ease` | drops `--sl-motion-shift-sm` from the trigger; the height snaps |
+| `skeleton` | `--sl-motion-slow`, `--sl-motion-ease` | `--sl-motion-slow`, `--sl-motion-ease` | skeleton to content: rises `--sl-motion-shift-sm`, row by row, each row `{ index }` times `--sl-motion-stagger` late |
+
+`--sl-motion-shift-sm` (4px), `--sl-motion-shift-md` (6px) and `--sl-motion-stagger` (60ms) are declared on the root in `components.css` and are 0 under reduced motion. Do: dissolve out before you hide, and dissolve in after you show. Don't: fade opacity or blur alongside the dissolve, or animate the height of a disclosure.
+
 ## Rules of use (all components)
 
 - **Bind role-vars, never literals.** A component's colour comes from a `--slc-*`/`--sl-*` var. A raw hex fails `sl-audit`.

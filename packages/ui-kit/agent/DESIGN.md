@@ -1,7 +1,7 @@
 # Sondalab DESIGN.md
 
 > **What this file is:** the Sondalab design system in one file for design agents: each token with its rule and the reason for it, so a new surface is on-system from its first line.
-> **Generated** by `scripts/gen-design-md.mjs` from `sondalab.tokens.json`, `neutrals.json`, `agent/accent-registry.json`, `agent/catalog.json`, `agent/catalog.md`, the kit's `README.md`, `design-language.md` and `agent/flavour.md`. Do not edit it by hand; run `npm run gen:design-md`.
+> **Generated** by `scripts/gen-design-md.mjs` from `sondalab.tokens.json`, `neutrals.json`, `agent/accent-registry.json`, `agent/catalog.json`, `agent/catalog.md`, the kit's `README.md` and `components.css`, `design-language.md` and `agent/flavour.md`. Do not edit it by hand; run `npm run gen:design-md`.
 > **Authority:** `design-language.md` holds the full rules; L1 to L6 and Decision 2 name its sections.
 
 ## 1. Use the kit
@@ -924,11 +924,20 @@ These recurring parts carry the family look. A surface need not use all of them,
 | `--sl-motion-switch` | `260ms` | The pixel switch's knob and fill, which end together. |
 | `--sl-motion-spring` | `linear(0, 0.024, 0.087, 0.174, 0.275, 0.382, 0.488, 0.588, 0.68, 0.761, 0.831, 0.89, 0.937, 0.975, 1.003, 1.023, 1.037, 1.045, 1.049, 1.05, 1.048, 1.044, 1.04, 1.035, 1.029, 1.024, 1.019, 1.015, 1.011, 1.007, 1.005, 1.003, 1)` | A control returning from a press: one small overshoot, transforms only. |
 
+The dissolve's distances and stagger are the kit's own, declared on the root in `components.css`:
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--sl-motion-shift-sm` | `4px` | How far a tooltip, a segmented item, a disclosure and a skeleton row move while they dissolve; reduced motion zeroes it. |
+| `--sl-motion-shift-md` | `6px` | How far a dialog and a toast rise while they dissolve; reduced motion zeroes it. |
+| `--sl-motion-stagger` | `60ms` | The delay between rows when a skeleton gives way to its content; reduced motion zeroes it. |
+
 - **Durations come from the tokens, never a literal.** Why: reduced motion zeroes the duration tokens, which stops everything at once.
 - **Respect reduced motion.** Under `prefers-reduced-motion: reduce` nothing animates; never add motion that bypasses the tokens. The dither wipe and the pixel-control frames are never armed there, so their durations are not zeroed. Why: motion must stay optional.
 - **No page-load choreography in the kit.** The kit animates what arrives, never the page itself; a page that wants an entrance stagger owns it, on the motion tokens. Why: the page is content, not a show.
 - **Stagger related entrances** rather than fading the whole screen at once. Why: a stagger shows order, a whole-screen fade shows nothing.
 - **Entrances rise a little.** A small rise plus opacity on `--sl-motion-mid` or `--sl-motion-slow`, as transitions, never keyframes. Why: a browser without `@starting-style` simply shows the element.
+- **What arrives or leaves dissolves through the dither.** The optional `motion.js` masks the element with the 8x8 Bayer matrix on the 2px control cell while it moves a short way, one eased progress driving both: `dissolveIn(el, recipe)` and `dissolveOut(el, recipe)` return promises, for the `dialog`, `toast`, `tooltip`, `segmented`, `disclosure` and `skeleton` recipes, on the duration, curve and distance tokens above. Under reduced motion the element lands at once with no mask. Blur is never transition material. Why: the pixel cell is the kit's unit, and without the module every component still works with no motion.
 - **The hover is a dither wipe.** On a button or icon button the pointer's answer is a fill that grows through an 8x8 Bayer threshold on the kit's pixel cell from where the pointer entered and drains toward where it left, clipped to the control's radius; once half the control is covered its label flips to the on-fill pole. Why: the pixel cell is the kit's unit, and the silhouette stays smooth.
 - **Controls give under the finger.** Held, a text button sinks a little and returns on `--sl-motion-spring`; tabs, rows, fields and cards do not move. Transitions only. Why: a keyframe would also play when a page loads with a box already checked.
 - **Pixel controls.** The check, radio and switch draw their final frames in CSS on the pixel lattice; the motion (`--sl-motion-check`, `--sl-motion-radio`, `--sl-motion-switch`) only plays the way there. Why: with reduced motion, high contrast or no script they show the same shapes.
