@@ -1251,6 +1251,18 @@ swapContent(iconBox, () => { copyIcon.hidden = true; checkIcon.hidden = false; }
 ```
 Do: swap the smallest box that changes (the number, the icon's wrapper), not the whole button. Don't: swap a box whose size changes a lot; the dissolve does not animate layout.
 
+**Segmented control and disclosure — `selectSegment(item)`, `openDisclosure(button)`, `closeDisclosure(button)`, `toggleDisclosure(button)`.** The state changes in the same task as the call and the dissolve follows, like the overlay helpers. `selectSegment` marks the item selected at once (`aria-selected`, or `aria-pressed` on a toggle group), dissolves the old item out and the new one in on the `segmented` recipe, travelling toward the later item in document order, and unselects the old item when its out phase ends; on the item already selected it resolves `true` and changes nothing. `openDisclosure` sets `aria-expanded="true"` and unhides the `aria-controls` panel, then dissolves it in on `disclosure`; `closeDisclosure` sets `aria-expanded="false"`, dissolves the panel out and hides it in the same task, only when the out phase was not cancelled; `toggleDisclosure` opens unless `aria-expanded` is `"true"`. Each resolves `true` when it lands and `false` when a later call cancelled it (for `selectSegment`, either phase). Under reduced motion or a zero duration token the change is immediate. A missing element or `aria-controls` target rejects with a `TypeError`.
+```js
+import { selectSegment, toggleDisclosure } from "@sondalab/ui-kit/motion.js";
+
+segmented.addEventListener("click", (e) => {
+  const item = e.target.closest(".sl-segmented__item");
+  if (item) selectSegment(item);
+});
+disclosure.addEventListener("click", () => toggleDisclosure(disclosure));
+```
+Do: let the helper own the attribute (`aria-selected`/`aria-pressed`, `aria-expanded`, `hidden`); don't flip it yourself around the call.
+
 ## Rules of use (all components)
 
 - **Bind role-vars, never literals.** A component's colour comes from a `--slc-*`/`--sl-*` var. A raw hex fails `sl-audit`.

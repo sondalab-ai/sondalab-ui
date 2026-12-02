@@ -354,6 +354,110 @@ export const openTooltip = opener('tooltip', showHidden);
 /** Dissolve a tooltip out, then hide it. Resolves true when hidden, false when cancelled. */
 export const closeTooltip = closer('tooltip', hideHidden);
 
+/* ── segmented control and disclosure ─────────────────────────────────────
+   The same contract as the overlay helpers: the state changes in the same
+   task as the call, the dissolve follows, and a later dissolve on the same
+   element cancels the earlier one, which resolves false. Under reduced motion
+   or a zero duration token every change is immediate. */
+
+/** The attribute that carries a segment's selection: aria-pressed on a
+ *  toggle-button group, aria-selected otherwise (tabs, options). */
+function segmentAttr(item) {
+  return item.getAttribute?.('aria-pressed') != null && item.getAttribute?.('aria-selected') == null
+    ? 'aria-pressed'
+    : 'aria-selected';
+}
+
+/** Items whose out phase a selectSegment is running; they are still marked
+ *  selected until it ends, but they are no longer the group's selection. */
+const leaving = new WeakSet();
+
+/**
+ * Select a segmented-control item: it is marked selected at once, the old
+ * selected item dissolves out and the new one dissolves in on the
+ * 'segmented' recipe, travelling toward the later item in document order;
+ * the old item is unselected when its out phase ends. Resolves true when both
+ * phases land, false when either is cancelled. On the item already selected it
+ * resolves true and changes nothing.
+ */
+export async function selectSegment(item) {
+  if (!item || !item.style || typeof item.getAttribute !== 'function') {
+    throw new TypeError('motion.js: selectSegment needs an element');
+  }
+  const attr = segmentAttr(item);
+  if (item.getAttribute(attr) === 'true' && !leaving.has(item)) return true;
+
+  const parent = item.parentElement || item.parentNode;
+  const siblings = parent?.children ? Array.from(parent.children) : [];
+  const old = siblings.find((s) => s !== item && s.getAttribute?.(attr) === 'true' && !leaving.has(s));
+
+  leaving.delete(item);
+  item.setAttribute(attr, 'true');
+  if (!old) return dissolveIn(item, 'segmented');
+
+  const FOLLOWING = 4;
+  const direction =
+    typeof old.compareDocumentPosition === 'function' && old.compareDocumentPosition(item) & FOLLOWING ? 1 : -1;
+  leaving.add(old);
+  const out = dissolveOut(old, 'segmented', { direction }).then((done) => {
+    if (leaving.has(old)) {
+      leaving.delete(old);
+      if (done) old.setAttribute(attr, 'false');
+    }
+    return done;
+  });
+  const into = dissolveIn(item, 'segmented', { direction });
+  return new Promise((resolve, reject) => {
+    let landed = 0;
+    const settle = (done) => {
+      if (!done) resolve(false);
+      else if (++landed === 2) resolve(true);
+    };
+    out.then(settle, reject);
+    into.then(settle, reject);
+  });
+}
+
+/** The panel a disclosure button controls, through its aria-controls id. */
+function disclosurePanel(button) {
+  if (!button || !button.style || typeof button.getAttribute !== 'function') {
+    throw new TypeError('motion.js: a disclosure button is required');
+  }
+  const id = button.getAttribute('aria-controls');
+  if (!id) throw new TypeError('motion.js: the disclosure button has no aria-controls');
+  const root = typeof button.getRootNode === 'function' ? button.getRootNode() : null;
+  const scope = typeof root?.getElementById === 'function' ? root : button.ownerDocument;
+  const panel = typeof scope?.getElementById === 'function' ? scope.getElementById(id) : null;
+  if (!panel || !panel.style) throw new TypeError(`motion.js: no element with id "${id}" for aria-controls`);
+  return panel;
+}
+
+/** Expand a disclosure: aria-expanded="true" and the panel unhidden at once,
+ *  then dissolve the panel in. Resolves true when landed, false when cancelled. */
+export async function openDisclosure(button) {
+  const panel = disclosurePanel(button);
+  button.setAttribute('aria-expanded', 'true');
+  panel.hidden = false;
+  return dissolveIn(panel, 'disclosure');
+}
+
+/** Collapse a disclosure: aria-expanded="false" at once, dissolve the panel
+ *  out, then hide it in the same task. Resolves true when hidden, false when
+ *  cancelled (the panel stays shown). */
+export async function closeDisclosure(button) {
+  const panel = disclosurePanel(button);
+  button.setAttribute('aria-expanded', 'false');
+  const done = await dissolveOut(panel, 'disclosure');
+  if (done) panel.hidden = true;
+  return done;
+}
+
+/** Open the disclosure unless aria-expanded is "true", in which case close it. */
+export async function toggleDisclosure(button) {
+  disclosurePanel(button);
+  return button.getAttribute('aria-expanded') === 'true' ? closeDisclosure(button) : openDisclosure(button);
+}
+
 /* ── content swap ─────────────────────────────────────────────────────────
    Change what an element shows where it stands: a counter's number, a copy
    icon turning into a check. The element dissolves out on SWAP, `update`
