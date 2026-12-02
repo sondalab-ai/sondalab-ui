@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // sl-audit — deterministic Sondalab design-system compliance audit.
 // Checks only what is decidable from CSS text (colour value-equality, tier
-// consistency). Judgement-level rules (missing labels, editorial voice,
+// consistency, literal motion durations). Judgement-level rules (missing labels, editorial voice,
 // layout composition) are out of scope by design — they belong to the
 // sl-ds-auditor subagent. See design-system-agentic-spec.md.
 //
@@ -314,6 +314,101 @@ export function auditAccentDerivation(css, { accentBases = new Set(), file = "" 
   return findings;
 }
 
+// --- motion tokens (check 9) ----------------------------------------------
+
+/** A declaration of one of the four duration-carrying properties. The
+ * lookbehind keeps a custom property (`--x-transition:`) and a longhand such as
+ * `transition-delay` or `animation-name` out. */
+const MOTION_DECL = /(?<![\w-])(transition|transition-duration|animation|animation-duration)\s*:\s*([^;{}]*)/g;
+/** A time literal: a number with an `ms` or `s` unit, not part of a name
+ * (`fade-2s`) or of a longer unit. */
+const TIME_LITERAL = /(?<![\w.-])-?(?:\d+\.?\d*|\.\d+)(?:ms|s)(?![\w-])/gi;
+/** A motion token's fallback is not a duration the author chose. */
+const MOTION_VAR_FALLBACK = /var\(\s*--sl-motion-[\w-]+\s*,[^()]*\)/g;
+
+/** Every `{}` block of a comment-blanked text with its prelude (the selector
+ * or at-rule before the brace). Not a full CSS parser. */
+function cssBlocks(text) {
+  const stack = [];
+  const blocks = [];
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === "{") {
+      stack.push({ open: i, close: Infinity, prelude: text.slice(start, i).trim() });
+      start = i + 1;
+    } else if (ch === "}") {
+      const b = stack.pop();
+      if (b) {
+        b.close = i;
+        blocks.push(b);
+      }
+      start = i + 1;
+    } else if (ch === ";") {
+      start = i + 1;
+    }
+  }
+  blocks.push(...stack); // unclosed blocks run to the end
+  return blocks;
+}
+
+/** The selectors enclosing an offset, outermost first; at-rules are left out. */
+function selectorsAt(blocks, index) {
+  return blocks
+    .filter((b) => b.open < index && index < b.close && !b.prelude.startsWith("@"))
+    .sort((a, b) => a.open - b.open)
+    .map((b) => b.prelude);
+}
+
+/** The token to use, by what the motion is for. Order matters: a loop is
+ * ambient wherever it lives, and a hover inside a dialog is still a hover. */
+export function motionUsage(selector, prop, value) {
+  const sel = selector.toLowerCase();
+  if (prop.startsWith("animation") && /\binfinite\b/i.test(value))
+    return {
+      usage: "ambient loop",
+      token: "a multiple of --sl-motion-fast, e.g. calc(var(--sl-motion-fast) * 20)",
+    };
+  if (/:hover\b|:active\b/.test(sel)) return { usage: "hover or press", token: "--sl-motion-fast" };
+  if (/dialog|toast|tooltip|popover/.test(sel))
+    return { usage: "arrival", token: "--sl-motion-mid with --sl-motion-enter" };
+  if (/skeleton|reveal|disclosure/.test(sel)) return { usage: "reveal or skeleton", token: "--sl-motion-slow" };
+  return { usage: "state change", token: "--sl-motion-mid with --sl-motion-ease" };
+}
+
+/** Check 9 — motion tokens. A transition, transition-duration, animation or
+ * animation-duration whose duration is a literal time bypasses
+ * --sl-motion-fast|mid|slow, which reduced motion zeroes. A zero time is not a
+ * duration a token replaces, and the effect layer's `.sl-fx-` rules run their
+ * own clocks, so neither is reported. The level comes from the matrix row
+ * `motion-tokens` (advisory by design); N/A reports nothing. */
+export function auditMotionTokens(css, { substrate = null, matrix = null, file = "" } = {}) {
+  const row = matrix?.rules?.["motion-tokens"];
+  const level = (substrate && row?.[substrate]) || "A";
+  if (level === "N/A") return [];
+  const text = blankComments(css);
+  const blocks = cssBlocks(text);
+  const findings = [];
+  for (const m of text.matchAll(MOTION_DECL)) {
+    const [, prop, value] = m;
+    const literals = (value.replace(MOTION_VAR_FALLBACK, "var()").match(TIME_LITERAL) || []).filter(
+      (t) => parseFloat(t) !== 0,
+    );
+    if (literals.length === 0) continue;
+    const selector = selectorsAt(blocks, m.index).join(" ");
+    if (/\.sl-fx-/.test(selector)) continue;
+    const { usage, token } = motionUsage(selector, prop, value);
+    findings.push({
+      rule: "motion-tokens",
+      level,
+      file,
+      line: text.slice(0, m.index).split("\n").length,
+      message: `${prop} uses a literal duration (${literals.join(", ")}) — ${usage}: use ${token}, or a calc() of a --sl-motion-* token`,
+    });
+  }
+  return findings;
+}
+
 // --- audit ----------------------------------------------------------------
 
 function levelFor(matrix, rule, substrate) {
@@ -396,6 +491,9 @@ export function auditCss({
     accentColorStrings(accentEntry).map((s) => colorBase(normalizeColor(s))),
   );
   findings.push(...auditAccentDerivation(css, { accentBases, file }));
+
+  // check 9 — motion tokens (advisory on IDE, App and Page; N/A on Term)
+  findings.push(...auditMotionTokens(css, { substrate, matrix, file }));
 
   return {
     file,
