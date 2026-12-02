@@ -1451,25 +1451,6 @@ q-0d9e   <span class="sl-term-block__err">✗</span> err    5m</pre>
           <canvas id="agent-mosaic" style="display: block; width: 8rem; height: 8rem; border-radius: var(--sl-radius-sm)" role="img" aria-label="The Sondalab monogram"></canvas>
         </div>
       </div>
-      <!-- Content swap (motion.js): swapContent dissolves the same element out,
-           changes it, and dissolves it back in where it stands, with no move. -->
-      <h3 id="swap-title" style="margin-top: var(--sl-space-6)">Content swap</h3>
-      <p class="cap">motion.js · swapContent on fast + ease both ways, no shift; the element is changed in place, never cloned or moved</p>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--sl-space-5); margin-top: var(--sl-space-4); align-items: start">
-        <div>
-          <p class="cap">a counter · each click steps the number</p>
-          <button class="sl-btn sl-btn--ghost sl-btn--sm" id="swap-counter" type="button" aria-label="Step the counter">Probes run: <span id="swap-count" aria-live="polite" style="display: inline-block">0</span></button>
-        </div>
-        <div>
-          <p class="cap">an icon swap · a copy icon turns into a check</p>
-          <button class="sl-btn sl-btn--ghost sl-btn--sm" id="swap-icon" type="button" aria-label="Swap the icon">
-            <span id="swap-icon-box" style="display: inline-flex">
-              <svg id="swap-icon-copy" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1"/><path d="M3 10V3h7"/></svg>
-              <svg id="swap-icon-check" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" hidden><path d="M3 8.5l3 3 7-7"/></svg>
-            </span>
-          </button>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -1593,30 +1574,6 @@ q-0d9e   <span class="sl-term-block__err">✗</span> err    5m</pre>
     }
     byId("agent-replay").addEventListener("click", replay);
     loadMosaic(byId("agent-mosaic"), IMAGE);
-  </script>
-  <script type="module">
-    // Content swap: the same element dissolves out, changes, and dissolves in.
-    // A click during a swap starts a new one from the mask level on screen.
-    import { swapContent } from "../packages/ui-kit/motion.js";
-    const byId = (id) => document.getElementById(id);
-
-    const count = byId("swap-count");
-    let n = 0;
-    byId("swap-counter").addEventListener("click", () => {
-      n += 1;
-      const next = n;
-      swapContent(count, (el) => { el.textContent = String(next); });
-    });
-
-    const copy = byId("swap-icon-copy");
-    const check = byId("swap-icon-check");
-    byId("swap-icon").addEventListener("click", () => {
-      swapContent(byId("swap-icon-box"), () => {
-        const copied = copy.hidden;
-        copy.hidden = !copied;
-        check.hidden = copied;
-      });
-    });
   </script>
   <script>
     // A mixed box is a DOM property, not markup: there is no indeterminate attribute.
