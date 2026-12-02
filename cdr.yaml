@@ -1,0 +1,29 @@
+id: CDR-0010
+type: docs
+title: 'author.md: add an Elevate step between Effects and Visual check'
+intent: 'In packages/ui-kit/agent/workflows/author.md, insert a new step ''Elevate'' after step 5 Effects and before step 6 Visual check, and renumber later steps and in-file references. The step has four parts in order. (1) Interrogate: one or two questions per layer L1-L6 of docs/design-language.md that the agent answers about its own screen (L1 pixel face on every display numeral; L2 depth by lightness and hairlines, not borders and shadows; L3 which signature component carries the screen; L4 does what arrives use motion.js and the motion tokens; L5 where is the one intentional composition surprise; L6 which effect family carries a real meaning). (2) Technique catalog: kit techniques only, one line each with the class or file that ships it and the meaning it carries: dither hover, pixel check/radio/switch, Geist Pixel display numerals, inversion band, hairline grid, bezel card sl-card--bezel, product mark sl-header__mark, dither dissolve in motion.js, and the four effect families glitch, aurora, glass, goo. No technique from outside the kit. (3) Functional then elevated: build the functional screen first, then apply at most one or two techniques strongly, and state which and why. (4) Restraint and uniqueness checks: count effects and techniques against the effect budget in docs/design-language.md L6, then check against the do-not-converge list in packages/ui-kit/agent/flavour.md and remove anything that converges on a generic dev-tool look. Add references per technique: showcase/index.html and showcase/screens.html, and only the cards in docs/specs/2027-improve-aesthetics.md whose technique the kit still ships (verify each against the shipped CSS/JS; omit retired ones). Update the Output section so a surface also names the one or two techniques it spent. Verify every cited class and file exists in the repo before naming it. The file stays self-contained and names no skill.'
+rationale: The author workflow currently goes from effects straight to visual check, so an agent can ship a functional but uncrafted screen. The design-language layers, motion.js, the bezel card and the product mark landed recently and no workflow step uses them.
+scope:
+  - packages/ui-kit/agent/workflows/author.md
+constraints:
+  - 'Documentation only: no CSS, JS, token or test change.'
+  - Do not create DESIGN.md at the repository root.
+  - Do not bump the package version or publish.
+  - Name no skill and no technique from outside the kit.
+  - Cite only classes, files and cards that still ship; retired techniques (e.g. Tier 2 GPU, ink, liquid) are not referenced.
+acceptance_criteria:
+  - The kit's CSS, JS, token files and tests are unchanged, so the existing test suite gives the same results.
+  - packages/ui-kit/package.json version is unchanged and no DESIGN.md exists at the repository root.
+  - The existing steps 0-5 keep their content, and the catalog audit and sl-audit outputs for the repository are unchanged.
+  - Every class, file and path referenced in author.md resolves in the repository, as before for the existing references.
+  - The workflow files other than author.md (migrate.md, HANDOFF.md, catalog.md) are unchanged, so catalog.json roleVars still match the catalog.md 'Consumes:' lines.
+risk:
+  declared: trivial
+requires: []
+relates_to:
+  - text:cdb9c2d917db
+side_effects:
+  - none
+rollback_plan: Revert the commit; only author.md changes.
+author: assessor
+created_at: "2026-12-02T16:59:09.456Z"
