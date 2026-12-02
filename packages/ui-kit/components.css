@@ -311,6 +311,26 @@
      with the focus halo, 0.32), so where a theme turns one off it is an
      empty shadow, `0 0 transparent`, never `none`, which would void the
      whole list it joins. */
+  /* KIT MOTION (CDR-0008). The dither dissolve in motion.js moves an element
+     a short way while it dissolves; these are its distances and the delay
+     between rows of a staggered reveal. They live here, not in
+     sondalab.tokens.json, so no palette release is needed; duration and
+     curve stay the palette's --sl-motion-fast/mid/slow and -enter/-ease.
+       --sl-motion-shift-sm  4px: tooltip, segmented, disclosure, skeleton.
+       --sl-motion-shift-md  6px: dialog and toast.
+       --sl-motion-stagger   60ms: between rows of skeleton-to-content.
+     All three are 0 under prefers-reduced-motion (below). */
+  --sl-motion-shift-sm: 4px;
+  --sl-motion-shift-md: 6px;
+  --sl-motion-stagger:  60ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sl-motion-shift-sm: 0px;
+    --sl-motion-shift-md: 0px;
+    --sl-motion-stagger:  0ms;
+  }
 }
 
 /* ══ PAGE-WIDE DEFAULTS ══════════════════════════════════════════════════════
