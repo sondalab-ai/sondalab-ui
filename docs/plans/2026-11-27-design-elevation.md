@@ -1,7 +1,7 @@
 ---
 slug: 2026-11-27-design-elevation
 title: Design elevation from external references
-status: draft
+status: active
 createdAt: 2026-11-27
 ---
 
@@ -114,3 +114,34 @@ Extend `workflows/author.md` with: interrogation questions keyed to L1–L6, a t
 ## Estimate
 
 12 slices, about 24 agents. Phase 0 is a study. Phases 1–4 are restyling and tooling. Phase 5 is new features. Re-confirm if the estimate grows by more than 50%.
+
+## Status (2026-12-02)
+
+Phases 0–5 are on `main`. The exact ads text of each change, and its outcome, is in `2026-11-27-design-elevation.ads-texts.md`.
+
+| Phase | Result |
+|---|---|
+| 0–1 | Bezel card picked; `flavour.md` |
+| 2 | Generated `DESIGN.md` (#126), fixes 1–8 from three scaffold tests (#131, #132) |
+| 3 | Bezel card `sl-card--bezel` (#134), product mark `sl-header__mark` (#142), `motion.js` dither dissolve and motion tokens (#150), advisory motion audit in `sl-audit` (#157) |
+| 4 | Elevate step in `workflows/author.md` (CDR-0010) |
+| 5 | `mountThinking`, `revealBlocks`, `loadMosaic` (#159); open and close helpers for dialog, toast, tooltip (#162) |
+
+Not released: `@sondalab/ui-kit` is still 0.45.0 on npm.
+
+Lessons for briefs (each cost a stalled ads run):
+- A lab page is gitignored, so ads agents cannot read it. Carry the measured recipe in the brief.
+- Name every generated file the change will touch (`packages/ui-kit/agent/design-language.md`, `packages/ui-kit/agent/DESIGN.md`), and say tests read the kit copy, never a root `DESIGN.md`.
+- Name the existing tests that pin behaviour the change must keep (for example `scripts/titlebar.test.mjs`, `scripts/components-token-scope.test.mjs`, `scripts/effects-js.test.mjs`).
+- Start from an issue number when possible: a change started with `--text` is reachable only by its exact text.
+
+## Phase 6 — Follow-on improvements (owner, 2026-12-02; next session)
+
+Owner approved all four, about 6–7 slices and $30–60, in a fresh session. Run the two lab pages in parallel first, so the owner picks both at once; run 6.1 and 6.2 in ads meanwhile.
+
+1. **Dissolve for swaps, and wire the remaining recipes** (1–2 ads runs, no lab: the look is the approved dissolve). A text swap (a label changing, a counter value) and an icon swap (copy to check) get the dither dissolve, from the flavour filter row "cross-blur in text swap, icon swap". The segmented, disclosure and skeleton recipes in `motion.js` get helpers that components call, as #162 did for dialog, toast and tooltip.
+2. **DESIGN.md eval script** (1 ads run, tooling). Turn the manual scaffold test into a repeatable check: a fresh agent gets only `packages/ui-kit/agent/DESIGN.md` and the kit CSS, builds the fixed settings-screen brief, and the script scores the result: kit classes used, `sl-audit` findings, reported gaps. Baseline from 2026-11-27: 2 classes and 13 gaps (DESIGN.md of #126), 26 and 9 (#131), 27 and 1 (#132).
+3. **Accent dot contrast in light** (lab page, owner pick, then 1 ads run). The accent dot of the title bar, `sl-header__dot` and the wordmark period measured 1.65:1 on the amber (default) product's light header, 2.80:1 on introspect, 3.37:1 on spexr; WCAG 1.4.11 asks 3:1 for a non-text mark. Fix per product without a new token where possible.
+4. **Voice and input glow** (lab page, owner pick, then 1 ads run, new feature). From Libraries.dev "voice glow", kept by the flavour filter: an aurora reading bound to a live input level, since the aurora's one meaning is state (L6).
+
+Follow-ups open on `main`: #143, #145, #158, #160.
