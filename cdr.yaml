@@ -1,0 +1,33 @@
+id: CDR-0013
+type: feature
+title: 'Repeatable DESIGN.md eval: fresh agent builds a settings screen, script scores it'
+intent: Add scripts/design-md-eval/ with a fixed brief (brief.md), a pure score({html, gaps}) in score.mjs (distinct catalog classes used, made-up sl-* classes, sl-audit R and A counts via --surface <tmpfile> --product spexr --substrate App, and the number of non-empty GAPS lines), an opt-in runner run.mjs, and a README with how to run it and the 2026-11-27 reference numbers. run.mjs copies DESIGN.md and the kit CSS into a temp dir, runs the claude CLI in print mode there with the brief (optional --model passthrough), splits the answer into HTML and gaps, scores it, prints one JSON line, and appends it with date and DESIGN.md hash to results.jsonl. Add the npm script eval:design-md. Add scripts/design-md-eval.test.mjs that tests score() only, on committed fixtures under scripts/design-md-eval/fixtures/ (one HTML using kit classes, one rebuilding components by hand). No agent start and no network in tests.
+rationale: No eval exists now; package.json has only gen, test and audit scripts. The manual test of 2026-11-27 is not repeatable and its outputs were not kept. npm test globs scripts/*.test.mjs, so only the score test file is picked up, and run.mjs, which sits in a subdirectory, is not.
+scope:
+  - scripts/design-md-eval/**
+  - scripts/design-md-eval.test.mjs
+  - package.json
+constraints:
+  - Do not change DESIGN.md, gen-design-md.mjs, packages/ui-kit/package.json or sondalab.tokens.json.
+  - Tests never call the network or start an agent.
+  - The reference numbers are not test thresholds.
+  - scope lists scripts/design-md-eval/** and the test file, and package.json is edited only to add the eval:design-md script.
+acceptance_criteria:
+  - 'score() on the kit-class fixture returns classes > 0, unknownSl empty, and gaps equal to the number of non-empty lines after GAPS: when passed in.'
+  - score() on the hand-built fixture returns classes lower than the kit-class fixture's and reports any sl-* class missing from catalog.json in unknownSl, distinct and without duplicates.
+  - score() counts a class once however often it appears in html, and counts only classes listed in the classes of some catalog.json entry.
+  - score() returns audit with numeric R and A counts taken from sl-audit.mjs run with --surface on a temporary file, --product spexr and --substrate App.
+  - 'gaps counts only non-empty lines after GAPS: and is 0 when there are none.'
+  - package.json has an eval:design-md script that runs scripts/design-md-eval/run.mjs, and node --test scripts/*.test.mjs does not start the runner or the claude CLI.
+  - scripts/design-md-eval/brief.md holds the brief text from the issue, and the README records the reference numbers (2 and 13, 26 and 9, 27 and 1) as reference only.
+  - packages/ui-kit/agent/DESIGN.md, scripts/gen-design-md.mjs, packages/ui-kit/package.json and sondalab.tokens.json are unchanged.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/sondalab-ui#165
+side_effects:
+  - none
+rollback_plan: Delete scripts/design-md-eval/ and scripts/design-md-eval.test.mjs and remove the eval:design-md line from package.json.
+author: assessor
+created_at: "2026-12-02T21:58:15.282Z"
