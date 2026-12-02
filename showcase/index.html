@@ -1369,6 +1369,65 @@ q-0d9e   <span class="sl-term-block__err">✗</span> err    5m</pre>
     </div>
   </header>
 
+  <!-- Kit motion (motion.js, optional): the 2px dither dissolve on its six
+       recipes. Replay runs every one again; without the module each part
+       still shows and hides, with no motion. -->
+  <section aria-labelledby="motion-demo-title" style="padding-block: var(--sl-space-6)">
+    <div class="wrap">
+      <h2 id="motion-demo-title">Kit motion — the dither dissolve</h2>
+      <p class="cap">motion.js · dissolveIn / dissolveOut on the dialog, toast, tooltip, segmented, disclosure and skeleton recipes, on --sl-motion-* tokens; reduced motion lands each at once</p>
+      <button class="sl-btn sl-btn--ghost sl-btn--sm" id="motion-replay" type="button">Replay the six motions</button>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--sl-space-5); margin-top: var(--sl-space-4); align-items: start">
+        <div>
+          <p class="cap">dialog · mid + enter in, mid + ease out, rises shift-md</p>
+          <article class="sl-card" id="motion-dialog">
+            <h3 class="sl-card__title">Discard changes?</h3>
+            <div class="sl-card__body">This cannot be undone.</div>
+          </article>
+        </div>
+        <div>
+          <p class="cap">toast · mid + enter in, mid + ease out, rises shift-md</p>
+          <div class="sl-toast sl-toast--info" id="motion-toast">
+            <div class="sl-toast__content">
+              <p class="sl-toast__title">Probe saved</p>
+              <p class="sl-toast__body">q-8f2a re-runs in 14 days</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="cap">tooltip · mid + enter in, fast + ease out, rises shift-sm</p>
+          <div id="motion-tooltip" role="tooltip" style="display: inline-block; padding: var(--sl-space-1) var(--sl-space-2); border-radius: var(--sl-radius-sm); background: var(--slc-raised); color: var(--slc-text); box-shadow: var(--slc-depth-cast); font-size: var(--sl-text-xs)">Measured on the canvas ground</div>
+        </div>
+        <div>
+          <p class="cap">segmented · mid + ease, both items slide shift-sm toward the new one</p>
+          <div class="sl-segmented" role="tablist" aria-label="Theme" id="motion-seg">
+            <button class="sl-segmented__item" role="tab" aria-selected="true" type="button">Light</button>
+            <button class="sl-segmented__item" role="tab" aria-selected="false" type="button">Dark</button>
+            <button class="sl-segmented__item" role="tab" aria-selected="false" type="button">Contrast</button>
+          </div>
+        </div>
+        <div>
+          <p class="cap">disclosure · mid + enter in, fast + ease out, drops shift-sm, the height snaps</p>
+          <button class="sl-disclosure" id="motion-disc-btn" type="button" aria-expanded="true" aria-controls="motion-disc">Raw payload</button>
+          <pre id="motion-disc">{ "probe": "q-8f2a", "state": "ok" }</pre>
+        </div>
+        <div>
+          <p class="cap">skeleton to content · slow + ease, rises shift-sm, row by row at the stagger</p>
+          <div id="motion-skel" hidden>
+            <div class="sl-skeleton" style="height: 1rem; width: 70%; margin-bottom: var(--sl-space-2)"></div>
+            <div class="sl-skeleton" style="height: 1rem; width: 55%; margin-bottom: var(--sl-space-2)"></div>
+            <div class="sl-skeleton" style="height: 1rem; width: 62%"></div>
+          </div>
+          <div id="motion-content">
+            <p style="margin: 0 0 var(--sl-space-2)">Resolved 128 probes</p>
+            <p style="margin: 0 0 var(--sl-space-2)">Cache hit on 61 of them</p>
+            <p style="margin: 0">2.1s in all</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <footer>
     <div class="wrap">
       <p class="cap">Sondalab Design Language — reference implementation. Consumes <b>@sondalab/ui-kit</b> tokens + themes (Tier A). Spec: <b>docs/design-language.md</b>. Status: PoC implemented (not delivered).</p>
@@ -1380,6 +1439,76 @@ q-0d9e   <span class="sl-term-block__err">✗</span> err    5m</pre>
     import { mountArt } from "../packages/ui-kit/art.js";
     mountSignals();
     mountArt();
+  </script>
+  <script type="module">
+    // Kit motion: each part dissolves out and back in through motion.js.
+    // A dissolveOut resolves true at its end, and the part is hidden in the
+    // same task, so it never shows again unmasked before it is hidden.
+    import { dissolveIn, dissolveOut } from "../packages/ui-kit/motion.js";
+    const byId = (id) => document.getElementById(id);
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    async function outAndIn(el, recipe) {
+      if (await dissolveOut(el, recipe)) el.style.visibility = "hidden";
+      await wait(240);
+      el.style.visibility = "";
+      await dissolveIn(el, recipe);
+    }
+
+    const seg = byId("motion-seg");
+    async function select(next) {
+      const items = [...seg.querySelectorAll(".sl-segmented__item")];
+      const old = items.find((b) => b.getAttribute("aria-selected") === "true");
+      if (!old || old === next) return;
+      const direction = items.indexOf(next) > items.indexOf(old) ? 1 : -1;
+      next.setAttribute("aria-selected", "true");
+      await Promise.all([
+        dissolveOut(old, "segmented", { direction }).then(() => old.setAttribute("aria-selected", "false")),
+        dissolveIn(next, "segmented", { direction }),
+      ]);
+    }
+    seg.addEventListener("click", (e) => {
+      const b = e.target.closest(".sl-segmented__item");
+      if (b) select(b);
+    });
+
+    const disc = byId("motion-disc-btn");
+    const panel = byId("motion-disc");
+    async function setOpen(open) {
+      disc.setAttribute("aria-expanded", String(open));
+      if (open) {
+        panel.hidden = false;
+        await dissolveIn(panel, "disclosure");
+      } else if (await dissolveOut(panel, "disclosure")) {
+        panel.hidden = true;
+      }
+    }
+    disc.addEventListener("click", () => setOpen(disc.getAttribute("aria-expanded") !== "true"));
+
+    async function skeletonToContent() {
+      const skeleton = byId("motion-skel");
+      const content = byId("motion-content");
+      content.hidden = true;
+      skeleton.hidden = false;
+      await wait(600);
+      skeleton.hidden = true;
+      content.hidden = false;
+      await Promise.all([...content.children].map((row, index) => dissolveIn(row, "skeleton", { index })));
+    }
+
+    async function replay() {
+      const items = [...seg.querySelectorAll(".sl-segmented__item")];
+      const current = items.findIndex((b) => b.getAttribute("aria-selected") === "true");
+      await Promise.all([
+        outAndIn(byId("motion-dialog"), "dialog"),
+        outAndIn(byId("motion-toast"), "toast"),
+        outAndIn(byId("motion-tooltip"), "tooltip"),
+        select(items[(current + 1) % items.length]),
+        setOpen(false).then(() => wait(240)).then(() => setOpen(true)),
+        skeletonToContent(),
+      ]);
+    }
+    byId("motion-replay").addEventListener("click", replay);
   </script>
   <script>
     // A mixed box is a DOM property, not markup: there is no indeterminate attribute.
