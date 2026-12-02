@@ -78,6 +78,10 @@ export const RECIPES = Object.freeze({
   skeleton: Object.freeze({ in: [SLOW, EASE], out: [SLOW, EASE], shift: SM, axis: 'y', sign: 1, stagger: STAGGER }),
 });
 
+/** The in-place content swap: fast both ways and no move, so a counter or an
+ *  icon changes where it stands. It is not one of RECIPES: swapContent drives it. */
+export const SWAP = Object.freeze({ in: [FAST, EASE], out: [FAST, EASE] });
+
 /* ── token reading ────────────────────────────────────────────────────── */
 
 function token(view, el, name) {
@@ -167,6 +171,13 @@ function reducedMotion(view) {
 function run(el, name, phase, opts = {}) {
   const recipe = RECIPES[name];
   if (!recipe) return Promise.reject(new TypeError(`motion.js: unknown recipe "${name}"`));
+  return play(el, recipe, phase, opts);
+}
+
+/* `from` (0..1, optional) is the share of the element shown when the run
+   starts; by default the hidden end for 'in' and the full element for 'out'.
+   The duration shrinks with the distance left, so the speed stays the same. */
+function play(el, recipe, phase, opts = {}, from) {
   if (!el || !el.style) return Promise.reject(new TypeError('motion.js: an element is required'));
 
   running.get(el)?.cancel();
@@ -192,16 +203,22 @@ function run(el, name, phase, opts = {}) {
   const hiddenSign = recipe.sign * dir * (recipe.follow && phase === 'in' ? -1 : 1);
   const delay = recipe.stagger ? Math.max(0, Number(opts.index) || 0) * num(token(view, el, recipe.stagger)) : 0;
 
+  const end = phase === 'in' ? 1 : 0;
+  const begin = Number.isFinite(from) ? Math.min(1, Math.max(0, from)) : 1 - end;
+  const span = Math.abs(end - begin);
+
   let level = -1;
   const apply = (eased) => {
     // A curve that overshoots (a consumer's spring) must not index past the 65 masks.
-    const shown = Math.min(1, Math.max(0, phase === 'in' ? eased : 1 - eased));
+    const shown = Math.min(1, Math.max(0, begin + (end - begin) * eased));
     const k = Math.round(shown * LEVELS);
     if (k !== level) {
       level = k;
       style.maskImage = MASKS[k];
       style.webkitMaskImage = MASKS[k];
     }
+    // A recipe with no shift (the swap) never moves.
+    if (!recipe.shift) return;
     const off = (1 - shown) * hiddenSign * num(token(view, el, recipe.shift));
     style.translate = recipe.axis === 'x' ? `${off}px 0` : `0 ${off}px`;
   };
@@ -228,6 +245,10 @@ function run(el, name, phase, opts = {}) {
       resolve(done);
     };
     const entry = {
+      /** The mask level on screen (0..64), read by a swap that takes over. */
+      get level() {
+        return level;
+      },
       cancel() {
         if (typeof caf === 'function') caf.call(view, frame);
         finish(false);
@@ -245,7 +266,7 @@ function run(el, name, phase, opts = {}) {
         frame = raf.call(view, tick);
         return;
       }
-      const dur = num(token(view, el, durVar));
+      const dur = num(token(view, el, durVar)) * span;
       const p = dur > 0 ? Math.min(1, elapsed / dur) : 1;
       if (p >= 1) return finish(true);
       apply(easing(token(view, el, easeVar))(p));
@@ -332,6 +353,45 @@ export const closeToast = closer('toast', hideHidden);
 export const openTooltip = opener('tooltip', showHidden);
 /** Dissolve a tooltip out, then hide it. Resolves true when hidden, false when cancelled. */
 export const closeTooltip = closer('tooltip', hideHidden);
+
+/* ── content swap ─────────────────────────────────────────────────────────
+   Change what an element shows where it stands: a counter's number, a copy
+   icon turning into a check. The element dissolves out on SWAP, `update`
+   changes it in the same task as the out phase ends, and the same element
+   dissolves back in; nothing is cloned or moved. */
+
+/**
+ * Dissolve `el` out, call update(el), then dissolve it in. Resolves true when
+ * the in phase has landed, false when a later dissolve or swap on the same
+ * element cancelled it (a later swap carries on from the mask level on
+ * screen). Under reduced motion or a zero --sl-motion-fast, update runs at
+ * once. If update throws, `el` dissolves back in and the promise rejects
+ * with that error.
+ */
+export async function swapContent(el, update) {
+  if (!el || !el.style) throw new TypeError('motion.js: an element is required');
+  if (typeof update !== 'function') throw new TypeError('motion.js: swapContent needs an update function');
+
+  const view = el.ownerDocument?.defaultView || globalThis;
+  const raf = view.requestAnimationFrame || globalThis.requestAnimationFrame;
+  const prev = running.get(el);
+  const level = prev ? prev.level : -1;
+  if (reducedMotion(view) || el.isConnected === false || typeof raf !== 'function' || !(num(token(view, el, SWAP.out[0])) > 0)) {
+    prev?.cancel();
+    update(el);
+    return true;
+  }
+
+  const from = level >= 0 ? level / LEVELS : undefined;
+  if (!(await play(el, SWAP, 'out', {}, from))) return false;
+  try {
+    update(el);
+  } catch (err) {
+    await play(el, SWAP, 'in');
+    throw err;
+  }
+  return play(el, SWAP, 'in');
+}
 
 /* ── the agent-is-working family ──────────────────────────────────────────
    Three quiet states for work an agent is doing: a thinking matrix while it

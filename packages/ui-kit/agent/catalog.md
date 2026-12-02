@@ -1242,6 +1242,15 @@ The six recipes, all from existing tokens:
 
 `--sl-motion-shift-sm` (4px), `--sl-motion-shift-md` (6px) and `--sl-motion-stagger` (60ms) are declared on the root in `components.css` and are 0 under reduced motion. Do: dissolve out before you hide, and dissolve in after you show. Don't: fade opacity or blur alongside the dissolve, or animate the height of a disclosure.
 
+**Content swap — `swapContent(el, update)`.** Changes what an element shows where it stands: a counter's number, a copy icon turning into a check. The element dissolves out on the `SWAP` motion (`--sl-motion-fast`, `--sl-motion-ease` both ways, no move), `update(el)` is called in the same task as the out phase ends, and the same element dissolves back in; nothing is cloned or moved. It resolves `true` when the in phase has landed, `false` when a later dissolve or swap on the same element cancelled it; a later swap carries on from the mask level on screen, so rapid clicks never blink. Under reduced motion or a zero `--sl-motion-fast`, `update` runs at once and it resolves `true`. If `update` throws, the element dissolves back in with its old content and the promise rejects with that error. `SWAP` is exported beside `RECIPES`, not in it, so `dissolveIn(el, "swap")` is not a recipe.
+```js
+import { swapContent } from "@sondalab/ui-kit/motion.js";
+
+swapContent(count, (el) => { el.textContent = String(next); });
+swapContent(iconBox, () => { copyIcon.hidden = true; checkIcon.hidden = false; });
+```
+Do: swap the smallest box that changes (the number, the icon's wrapper), not the whole button. Don't: swap a box whose size changes a lot; the dissolve does not animate layout.
+
 ## Rules of use (all components)
 
 - **Bind role-vars, never literals.** A component's colour comes from a `--slc-*`/`--sl-*` var. A raw hex fails `sl-audit`.
