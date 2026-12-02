@@ -1,0 +1,40 @@
+id: CDR-0016
+type: feature
+title: 'motion.js: helpers for the segmented control and the disclosure'
+intent: Add selectSegment, openDisclosure, closeDisclosure and toggleDisclosure to packages/ui-kit/motion.js, using the existing 'segmented' and 'disclosure' recipes with dissolveIn/dissolveOut, in the style of the overlay helpers built by opener()/closer(). Replace the showcase's local select() and setOpen() demo functions in showcase/index.html with calls to these helpers, keeping the demos looking the same. Document the helpers in the motion part of packages/ui-kit/agent/catalog.md and regenerate agent/DESIGN.md and agent/design-language.md with npm run gen:tokens. Add no swap helper and no skeleton helper.
+rationale: motion.js has the segmented and disclosure recipes but no helper for them. The showcase hand-rolls its own select()/setOpen() for these demos.
+scope:
+  - packages/ui-kit/motion.js
+  - packages/ui-kit/agent/catalog.md
+  - packages/ui-kit/agent/DESIGN.md
+  - packages/ui-kit/agent/design-language.md
+  - showcase/index.html
+  - scripts/motion-segmented-disclosure.test.mjs
+constraints:
+  - Do not change packages/ui-kit/package.json, the README changelog or sondalab.tokens.json.
+  - Do not add a swap helper or another skeleton helper; revealBlocks stays the skeleton helper.
+  - Do not create a root DESIGN.md.
+  - The showcase page is showcase/index.html at the repo root.
+  - Keep the catalog 'Consumes:' lines and catalog.json unchanged unless a component is added.
+acceptance_criteria:
+  - selectSegment(item) on the already-selected item (aria-selected or aria-pressed true) resolves true and changes no attribute or style.
+  - selectSegment(item) on another item sets the new item selected at once, runs dissolveOut on the old item and dissolveIn on the new item with the recipe 'segmented' and direction +1 when item follows the old one in document order and -1 when it precedes it, then unselects the old item when its out phase ends.
+  - selectSegment resolves true when both phases land and false when either is cancelled.
+  - openDisclosure(button) sets aria-expanded="true", removes hidden from the aria-controls panel and runs dissolveIn(panel, 'disclosure'); it resolves true when it lands and false when cancelled.
+  - closeDisclosure(button) sets aria-expanded="false", runs dissolveOut(panel, 'disclosure') and sets panel.hidden = true in the same task as the resolution only when the out phase was not cancelled.
+  - toggleDisclosure(button) opens when aria-expanded is not "true" and closes when it is.
+  - Under reduced motion or a zero duration token, the state change is immediate for all four helpers, as for the overlay helpers.
+  - A missing element or a missing aria-controls target rejects with a TypeError whose message starts with 'motion.js:'.
+  - showcase/index.html no longer defines its own select() or setOpen() for the motion demos and calls the new helpers instead.
+  - packages/ui-kit/agent/catalog.md lists the four helpers in its motion part, and agent/DESIGN.md and agent/design-language.md match the output of npm run gen:tokens; no root DESIGN.md exists.
+  - scripts/motion-helpers.cdr0012.test.mjs, scripts/motion.cdr0008.test.mjs, scripts/overlay-motion.test.mjs, scripts/sl-audit-motion.cdr0009.test.mjs and scripts/effects-js.test.mjs pass unchanged.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/sondalab-ui#164
+side_effects:
+  - none
+rollback_plan: 'Revert the commit: it removes the four helpers, restores the showcase''s local select()/setOpen() and restores the generated docs.'
+author: assessor
+created_at: "2026-12-02T23:48:57.366Z"
