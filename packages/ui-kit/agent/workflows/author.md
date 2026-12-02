@@ -36,10 +36,46 @@ Once the surface is composed and compliant, apply the effects layer. This is a r
 
 Skip a family when no meaning fits. Skipping *all* of them on an App or Page substrate is a decision to justify, not a default.
 
-### 6 — Visual check
+### 6 — Elevate
+A screen can pass steps 0-5 and still be functional but uncrafted. This step turns it into a Sondalab screen with the kit's own techniques and nothing else. Paths in this step without a `../` prefix are from the repository root. Do the four parts in order.
+
+**1. Interrogate.** Answer each question about your own screen, in a sentence, before you change anything. The layers are those of `../design-language.md`.
+- **L1, type.** Is every display numeral (a section index at display scale, a step number, a stat's value, a folio) set in the pixel face, `--sl-font-pixel` at a whole-cell size `--sl-text-px-1…4`? Does a figure that changes in place or sits in an aligned column stay in `--sl-font-mono`?
+- **L2, structure.** Is depth drawn by lightness (the rungs and the tile, key and well recipes) and separation by 1px hairlines, with no extra borders and no drop shadow used as a separator?
+- **L3, signature.** Which one signature component carries this screen, so that at thumbnail size it reads as Sondalab?
+- **L4, motion.** Does what arrives or leaves (a dialog, a toast, a tooltip, a disclosure, a skeleton turning into content) use `packages/ui-kit/motion.js` and the motion tokens (`--sl-motion-fast|mid|slow`, `--sl-motion-ease`, `--sl-motion-enter`), with no literal duration?
+- **L5, voice and composition.** Does the copy name real figures and real output? Where is the one intentional composition surprise (step 2), and can you point at it?
+- **L6, effects.** Which effect family carries a real meaning here, and what is that meaning? A family you cannot name a meaning for is off.
+
+**2. Technique catalog.** Only these, all shipped by the kit. Each line gives the class or file that ships the technique and the meaning it carries. Every technique is rendered one by one in `showcase/index.html` and composed into whole screens in `showcase/screens.html`; the cards named are the reference cards in `docs/specs/2027-improve-aesthetics.md` that the shipped technique was measured against.
+
+| Technique | Ships as | Meaning | Reference cards |
+|---|---|---|---|
+| Dither hover | `effects.css` + `mount()` from `packages/ui-kit/effects.js`, on `sl-btn` and `sl-icon-btn`; cells from `packages/ui-kit/dither-core.js` | the pointer is on something you can act on | — |
+| Pixel check, radio, switch | `sl-check`, `sl-radio`, `sl-switch` in `components.css`; their motion with `mount()` | a state the user set | — |
+| Geist Pixel display numerals | `--sl-font-pixel` at `--sl-text-px-1…4` (`packages/ui-kit/fonts.css`); `sl-stat__value`, `sl-px` | a measured figure, or the one display word | — |
+| Inversion band | `sl-invert` | the thesis or the primary call to action | — |
+| Hairline grid | `sl-hgrid` | a set of peers sharing one structure | — |
+| Bezel card | `sl-card sl-card--bezel` with `sl-card__stage` and `sl-card__caption` | an exhibit: one object on a stage, captioned | — |
+| Product mark | `sl-header__mark` with `sl-header__dot`, in `sl-header` | this page belongs to this product | — |
+| Dither dissolve | `dissolveIn` / `dissolveOut` in `packages/ui-kit/motion.js`, six recipes | something arrived or left | — |
+| Glitch | `sl-fx-glitch`, fired with `burst(el)` | something re-resolved | — |
+| Aurora | `sl-fx-aurora`; the run and busy readings from `packages/ui-kit/live-light.js` | attention lives here | `border-beam`, `pulsing-border`, `edge-breath` |
+| Glass | `sl-fx-glass` + `packages/ui-kit/glass.css` | this is a physical surface | `metal`, `liqui-glass`, `linear-specular`, `proximity-glow` |
+| Goo | `sl-fx-goo` + `sl-fx-goo__member` | these belong to one another | `gooey` |
+
+`../catalog.md` gives the markup and the rules of each; follow it, do not re-derive.
+
+**3. Functional, then elevated.** Build the functional screen first: steps 0-5, every part working, the audit clean. Then pick **at most one or two** techniques from the catalog and apply them strongly, where the screen's meaning is, rather than many weakly everywhere. Write down which you spent and why, one sentence each, naming the meaning from the catalog.
+
+**4. Restraint and uniqueness checks.**
+- **Restraint.** Count the effects and techniques on the screen against the effect budget in `../design-language.md` L6: at most one ambient aurora and one glitch burst per document at a time, and no family without its meaning. Over budget, remove the weakest until it holds.
+- **Uniqueness.** Check the screen against the do-not-converge list in `../flavour.md` § 3 (pill chips and tags, a non-Geist UI face, blur or glow as transition material, hover lifts, page-load choreography, figurative art). Remove anything on it, and anything else that makes the screen converge on a generic dev-tool look.
+
+### 7 — Visual check
 Render across the applicable themes (light / dark / high-contrast); verify reduced-motion and that active/pressed states show the accent, not a neutral. In high contrast every family is off and the GPU field is torn down: each component must still be legible and complete. A cell that only makes sense with its effect running is a defect this pass exists to find.
 
 If you touched glass or the lens, do not sign it off by eye — `HANDOFF.md` § *How to verify an effect*.
 
 ## Output
-A new surface that passes `sl-audit` clean, satisfies its substrate's Required rules, and reads as Sondalab through the shared components — with its one intentional composition surprise.
+A new surface that passes `sl-audit` clean, satisfies its substrate's Required rules, and reads as Sondalab through the shared components — with its one intentional composition surprise, and naming the one or two techniques it spent in step 6 and why.
