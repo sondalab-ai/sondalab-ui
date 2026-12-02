@@ -1,0 +1,31 @@
+id: CDR-0012
+type: feature
+title: Add open/close helpers to motion.js that run the dialog, toast and tooltip dissolves
+intent: 'motion.js ships dissolveIn/dissolveOut and the dialog, toast and tooltip recipes, but nothing in the kit calls them. The kit''s overlays still use the CSS rise and opacity fade, so a consumer has to wire the dissolve by hand. Add kit helpers to packages/ui-kit/motion.js, with types in motion.d.ts. For each of dialog, toast and tooltip there is an open helper and a close helper. Open unhides the element or calls showModal() in the same task, then awaits dissolveIn with that recipe. Close awaits dissolveOut, then hides or closes the element in the same task. A later call on the same element cancels the earlier one. Under reduced motion, or with no motion tokens, the state change is immediate, as dissolveIn/dissolveOut already behave. The helpers stay optional: components work without them, and the CSS fade remains the fallback.'
+rationale: This is the follow-up from the motion runtime change (CDR-0008). The kit has no JS that opens or closes dialogs, toasts or tooltips, so the helper layer is the narrowest way to wire the recipes in. A consumer calls one function instead of composing the dissolve and the visibility change.
+scope:
+  - packages/ui-kit/motion.js
+  - packages/ui-kit/motion.d.ts
+  - packages/ui-kit/components.css
+  - scripts/motion*.test.mjs
+constraints:
+  - Do not use blur or opacity as the transition.
+  - Do not add a colour literal or a literal motion duration; read tokens only.
+  - 'Keep motion.js optional: the components must still work without it.'
+acceptance_criteria:
+  - Each open helper (dialog, toast, tooltip) makes the element visible and resolves true after the matching dissolveIn recipe has landed. No mask, translate or transition is left inline on the element.
+  - Each close helper hides or closes the element in the same task as the dissolveOut resolution. Calling a close helper and then an open helper on the same element cancels the first, which resolves false, and the element ends open.
+  - Under prefers-reduced-motion, or when the duration token is 0, open and close change visibility at once with no mask applied.
+  - The helpers use the existing RECIPES entries dialog, toast and tooltip. No duration, distance or colour literal is added to motion.js.
+  - 'Importing motion.js without calling the helpers changes nothing: the existing exports (dissolveIn, dissolveOut, RECIPES, MASKS) behave as before.'
+  - motion.d.ts declares every new export, and the sl-audit and gen:tokens checks still pass.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/sondalab-ui#146
+side_effects:
+  - none
+rollback_plan: Revert the commit. The helpers are additive and optional, so no other component depends on them.
+author: assessor
+created_at: "2026-12-02T21:13:06.006Z"
