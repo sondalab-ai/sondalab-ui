@@ -116,7 +116,9 @@
   white-space: nowrap;
   color: var(--slc-text);
 }
-/* The dot sits on the line 1px up, as Lumen sets it: font-independent. */
+/* The dot sits on the line 1px up, as Lumen sets it: font-independent. Its
+   accent's lightness is capped by --slc-edge-accent-lmax (light theme only;
+   it falls back to 1, a no-op, elsewhere), so it holds 3:1 on the canvas. */
 .sl-titlebar__dot {
   display: inline-block;
   width: 5px;
@@ -124,7 +126,7 @@
   margin-inline-start: var(--sl-space-1, 0.25rem);
   vertical-align: 1px;
   border-radius: 50%;
-  background-color: var(--slc-accent);
+  background-color: oklch(from var(--slc-accent) min(l, var(--slc-edge-accent-lmax, 1)) c h);
 }
 .sl-titlebar__crumb {
   min-width: 0;
