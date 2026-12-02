@@ -1,0 +1,47 @@
+id: CDR-0008
+type: feature
+title: 'Ship kit motion: dither dissolve runtime, motion tokens and six recipes'
+intent: 'Add the owner-chosen kit motion. (1) In packages/ui-kit/components.css on the root, add --sl-motion-shift-sm (4px), --sl-motion-shift-md (6px) and --sl-motion-stagger (60ms), all 0 under prefers-reduced-motion; sondalab.tokens.json stays untouched. (2) Add packages/ui-kit/motion.js and motion.d.ts, exported in package.json (exports and files), built on dither-core.js. The dissolve masks the element with one 8x8-cell tile on the 2px CONTROL_CELL_PX from the 8x8 Bayer matrix: level k of 64 shows the cells where bayerAt < k/64. The 65 levels are precomputed once as crispEdges SVG data URIs. The tile repeats with mask-clip no-clip so shadows dissolve. One eased progress drives mask level and move, with duration and curve read each frame from tokens via getComputedStyle. Export dissolveIn(el, recipe) and dissolveOut(el, recipe), each returning a promise. A repeat call cancels the running one, and no mask or offset is left behind. Under reduced motion the element lands in its final state at once. Components still work without the module. (3) Recipes from existing tokens: dialog and toast (in mid/enter, out mid/ease, rise shift-md); tooltip (in mid/enter, out fast/ease, rise shift-sm); segmented (mid/ease, old item dissolves out and new in, each sliding shift-sm toward the new item); disclosure (in mid/enter, out fast/ease, drop shift-sm from the trigger, height snaps); skeleton-to-content (slow/ease, rise shift-sm, row by row at stagger). Blur is never transition material. (4) Record it: extend the L4 motion part of docs/design-language.md, add motion.js and the recipes to packages/ui-kit/agent/catalog.md (keeping the catalog audit''s ''Consumes:'' line consistent with catalog.json), list the new tokens with their use in scripts/gen-design-md.mjs and regenerate with npm run gen:tokens, and add a replayable demo of the six motions to showcase/index.html. Do not copy any value or snippet from transitions.dev. Do not bump the package version or publish.'
+rationale: No motion.js, motion tokens or dissolve recipes exist yet. Dialog, toast and tooltip still use the rise and opacity fade. The 2026-11-27 design-elevation decision replaces blur and fade transitions with the 2px dither dissolve.
+scope:
+  - packages/ui-kit/motion.js
+  - packages/ui-kit/motion.d.ts
+  - packages/ui-kit/components.css
+  - packages/ui-kit/package.json
+  - packages/ui-kit/agent/catalog.md
+  - packages/ui-kit/agent/catalog.json
+  - docs/design-language.md
+  - docs/design.md
+  - scripts/gen-design-md.mjs
+  - scripts/*.test.mjs
+  - showcase/index.html
+  - DESIGN.md
+constraints:
+  - No change to sondalab.tokens.json.
+  - 'sl-audit must stay clean: read hues from --sl-* tokens, no colour literal in JS or SVG masks beyond mask alpha.'
+  - No value or snippet copied from transitions.dev.
+  - No package version bump and no publish.
+  - New motion tokens live in components.css, not the palette package.
+  - Reuse existing --sl-motion-fast/mid/slow/enter/ease tokens for duration and curve.
+  - Without motion.js the components must still work with no motion.
+acceptance_criteria:
+  - components.css defines --sl-motion-shift-sm as 4px, --sl-motion-shift-md as 6px and --sl-motion-stagger as 60ms on the root. Under prefers-reduced-motion all three resolve to 0.
+  - sondalab.tokens.json is byte-identical to before.
+  - motion.js exports dissolveIn and dissolveOut, and motion.d.ts types them. package.json exports './motion.js' and lists motion.js and motion.d.ts in files.
+  - The precomputed mask has 65 levels. Level 0 shows no cell, level 64 shows every cell, and level k shows exactly the cells where bayerAt(i,j) < k/64 on an 8x8 tile.
+  - Each recipe (dialog, toast, tooltip, segmented, disclosure, skeleton) uses the specified duration and curve tokens and shift token.
+  - dissolveIn and dissolveOut return promises that resolve at the end. A second call cancels the first. After resolution the element has no mask-image or transform/offset left from the motion.
+  - Under prefers-reduced-motion the element reaches its final state at once and no mask is applied.
+  - npm run gen:tokens regenerates DESIGN.md with the three new tokens and their use, and the generated output is in sync with the source.
+  - docs/design-language.md L4 and agent/catalog.md mention motion.js and the recipes, and the catalog audit passes.
+  - showcase/index.html has a replayable demo of the six motions. sl-audit reports no new violations, and the existing test suite passes.
+risk:
+  declared: medium
+requires: []
+relates_to:
+  - text:25c3a47cf1bd
+side_effects:
+  - config
+rollback_plan: 'Revert the commit: delete motion.js and motion.d.ts, drop the package.json export entries, remove the three tokens and doc, catalog, generator and showcase additions, and rerun npm run gen:tokens.'
+author: assessor
+created_at: "2026-12-02T09:23:30.132Z"
