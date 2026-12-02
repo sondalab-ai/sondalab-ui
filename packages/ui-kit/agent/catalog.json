@@ -710,6 +710,19 @@
       ]
     },
     {
+      "id": "agent-is-working",
+      "kind": "primitive",
+      "classes": [
+        "sl-thinking",
+        "sl-thinking__matrix",
+        "sl-thinking__cell"
+      ],
+      "roleVars": [
+        "--slc-text-muted",
+        "--slc-text"
+      ]
+    },
+    {
       "id": "stat",
       "kind": "primitive",
       "classes": [

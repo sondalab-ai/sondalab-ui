@@ -69,6 +69,7 @@ Build every surface on `@sondalab/ui-kit`, the CSS kit that ships these tokens a
 | `pagination` | primitive | `.sl-pagination`, `.sl-pagination__item` | Page links; the current page is a tile with the seam. |
 | `empty-state` | primitive | `.sl-empty`, `.sl-empty__title`, `.sl-empty__body` | The message of an empty panel: a title and a body. |
 | `skeleton` | primitive | `.sl-skeleton` | A placeholder block while content loads. |
+| `agent-is-working` | primitive | `.sl-thinking`, `.sl-thinking__matrix`, `.sl-thinking__cell` | The quiet states of an agent at work: the thinking matrix while it is busy, blocks that replace a skeleton, and an image that loads through a mosaic, from `motion.js`. |
 | `stat` | primitive | `.sl-stat`, `.sl-stat__value`, `.sl-stat__label` | A figure with its micro label; the value is set in the pixel face. |
 | `nav` | primitive | `.sl-nav`, `.sl-nav__group`, `.sl-nav__item`, `.sl-nav__count` | A sidebar navigation of grouped items with counts; the current item is a tile with the seam. |
 | `list` | primitive | `.sl-list`, `.sl-list__row`, `.sl-list__meta`, `.sl-list--dense` | Rows of items with meta; the selected row is a tile with the seam, and `--dense` tightens the rows. |
@@ -492,6 +493,16 @@ Press <kbd class="sl-kbd">⌘</kbd><kbd class="sl-kbd">K</kbd>, then run <code c
 
 ```html
 <div class="sl-skeleton" style="height: 1rem; width: 60%"></div>
+```
+
+#### `agent-is-working`
+
+```html
+<p class="sl-thinking" aria-busy="true">Reading 4 files</p>
+<script type="module">
+  import { mountThinking } from "@sondalab/ui-kit/motion.js";
+  mountThinking(document.querySelector(".sl-thinking"));
+</script>
 ```
 
 #### `stat`
