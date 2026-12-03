@@ -145,3 +145,27 @@ Owner approved all four, about 6–7 slices and $30–60, in a fresh session. Ru
 4. **Voice and input glow** (lab page, owner pick, then 1 ads run, new feature). From Libraries.dev "voice glow", kept by the flavour filter: an aurora reading bound to a live input level, since the aurora's one meaning is state (L6).
 
 Follow-ups open on `main`: #143, #145, #158, #160.
+
+### Phase 6 status (2026-12-03)
+
+All four items are on `main`. Spend: $25.13 in the five landed ads changes, plus the stopped #165 and two lab agents.
+
+| Item | Issue | Result |
+|---|---|---|
+| 6.1 swap | #163 | `swapContent()` on a separate `SWAP` timing (owner: keep the six-recipe list and its test unchanged). The showcase demos were not added: follow-up #173. |
+| 6.1 helpers | #164 | `selectSegment`, `openDisclosure`, `closeDisclosure`, `toggleDisclosure`. The skeleton needs none: `revealBlocks` covers it. |
+| 6.2 eval | #176 (refiled from #165) | `npm run eval:design-md`: opt-in runner, pure scorer, settings-screen brief. The runner still loads the operator's global `CLAUDE.md`. |
+| 6.3 dot | #168 | Owner pick A: the three dots cap their oklch lightness at `--slc-edge-accent-lmax` in light. The wordmark period loses its 0.36.3 logo exemption. Light ratios: amber 3.44, spexr 3.54, introspect 3.13, roboemot 3.70. |
+| 6.4 voice | #169 | Owner pick: a pixel meter `.sl-level` inside the mic button (`mountLevel()`), not the edge glow, so any button can reuse it. |
+
+Lessons for briefs:
+- Never name a test file in an issue. ads names frozen tests `<name>.cdr<NNNN>.test.mjs`. An implementer that follows the issue creates a second file, and the test-path guard refuses it on every try. An `--answer` reaches only the test author, so the fix is a refiled issue.
+- Never ask a change to edit a test file of an earlier change. The guard refuses that too.
+- A machine that sleeps during a run burns the time budget and can kill an agent mid-step.
+- A high-risk change that waits for sign-off while other changes land is re-checked on the new `main` at sign-off, and can go back to work.
+
+New follow-ups: #171 and #178 (`motion.d.ts`), #173 (swap demos), #175, #182 and #183 (`titlebar.test.mjs` dot colour), #180 and #181 (eval), #185 (forced colours for `.sl-level`).
+
+Showcase review (2026-12-03): nine page-only mistakes landed in #188 (mic glyph, 390px scroll, disclosure overflow, motion demos outside §05, hand-built tooltip and dialog, empty thinking column, sticky header on phones, swap demos from #173). The review also measured control rest outlines at about 1.7:1. That is the owner's 2026-10-26 hairline (`--slc-edge-hairline`, `components.css:142`): the label identifies the control and hover restores 3:1. The owner kept it on 2026-12-03 after comparing it with darker options on `lab/control-outline-contrast.html`.
+
+Not released: `@sondalab/ui-kit` is still 0.45.0 on npm.
