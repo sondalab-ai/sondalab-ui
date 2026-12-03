@@ -4,7 +4,6 @@
 // which is removed before score() returns.
 
 import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
 import {
@@ -104,9 +103,12 @@ const CATALOG_CLASSES = catalogClasses();
 const AUDIT_CONFIG = loadAuditConfig();
 
 /** R and A counts from sl-audit.mjs run on the html, written to a temp file,
- * as a spexr App surface — the same findings its CLI prints, counted. */
+ * as a spexr App surface — the same findings its CLI prints, counted.
+ * The temp dir sits beside this module, not in os.tmpdir(): `node --test` runs
+ * test files in parallel processes, and other files snapshot os.tmpdir() around
+ * their own work, so a dir of ours appearing there mid-window fails them. */
 export function auditHtml(html) {
-  const dir = mkdtempSync(join(tmpdir(), "design-md-eval-"));
+  const dir = mkdtempSync(join(HERE, ".audit-tmp-"));
   try {
     const file = join(dir, "page.html");
     writeFileSync(file, String(html));

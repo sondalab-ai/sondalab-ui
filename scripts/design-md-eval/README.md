@@ -29,7 +29,9 @@ The temp dir is deleted afterwards.
   run on the HTML with `--product spexr --substrate App`. Lower is better.
   `score()` writes the HTML to a temp file and runs sl-audit's own exported
   checks on it in-process (the ones its CLI runs), so the file exists for
-  milliseconds and no child process is started.
+  milliseconds and no child process is started. The temp dir
+  (`.audit-tmp-*`) is made beside `score.mjs`, not in the OS temp dir, so
+  test files running in parallel that watch the OS temp dir never see it.
 - `gaps` — non-empty lines after `GAPS:`: the things the agent says DESIGN.md
   did not tell it. Lower is better; 0 when the answer has no `GAPS:` line.
 
