@@ -1,0 +1,24 @@
+id: CDR-0020
+type: feature
+title: Declare selectSegment, disclosure helpers and swapContent in motion.d.ts
+intent: 'packages/ui-kit/motion.js exports selectSegment, openDisclosure, closeDisclosure, toggleDisclosure and swapContent, but packages/ui-kit/motion.d.ts declares none of them, so TypeScript consumers cannot import them. Add declarations that match the runtime: selectSegment(item: HTMLElement): Promise<boolean>; openDisclosure, closeDisclosure and toggleDisclosure(button: HTMLElement): Promise<boolean>; swapContent(el: HTMLElement, update: (el: HTMLElement) => void): Promise<boolean>. Give each a doc comment taken from the JS doc comment. Do not change motion.js.'
+rationale: motion.d.ts stops at the overlay helpers and the agent-is-working family. The segmented/disclosure helpers and swapContent were added to motion.js later and never typed.
+scope:
+  - packages/ui-kit/motion.d.ts
+constraints: []
+acceptance_criteria:
+  - motion.d.ts has an `export declare function` for each of selectSegment, openDisclosure, closeDisclosure, toggleDisclosure and swapContent.
+  - Each of the four segmented/disclosure functions is declared to return Promise<boolean>; swapContent takes (el, update) and returns Promise<boolean>.
+  - Every function exported by motion.js that this issue names has a matching declaration in motion.d.ts.
+  - The existing declarations in motion.d.ts (dissolveIn, dissolveOut, the overlay helpers, mountThinking, revealBlocks, loadMosaic, RECIPES, MASKS) are unchanged.
+  - motion.js behaviour and exports are unchanged.
+risk:
+  declared: trivial
+requires: []
+relates_to:
+  - github:sondalab-ai/sondalab-ui#178
+side_effects:
+  - none
+rollback_plan: Revert the commit; only the type declaration file changes.
+author: assessor
+created_at: "2026-12-03T13:34:12.205Z"
