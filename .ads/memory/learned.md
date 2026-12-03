@@ -3,3 +3,4 @@
 - The catalog audit reads the first 'Consumes:' line of a section and compares its --slc-* vars to catalog.json roleVars as a set. [ads:CDR-0007 2026-12-02]
 - Adding a catalog.json component also needs a COMPONENT_PURPOSE entry in scripts/gen-design-md.mjs, or gen:tokens throws. [ads:CDR-0011 2026-12-02]
 - The showcase page is showcase/index.html at the repo root, not packages/ui-kit/showcase/index.html. [ads:CDR-0014 2026-12-02]
+- In motion.js, set-style hot paths must not call token(): it calls getComputedStyle, which the no-layout-read tests record. [ads:CDR-0018 2026-12-03]
