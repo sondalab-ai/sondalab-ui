@@ -104,7 +104,10 @@ export declare function toggleDisclosure(button: HTMLElement): Promise<boolean>;
  * once. If update throws, `el` dissolves back in and the promise rejects
  * with that error.
  */
-export declare function swapContent(el: HTMLElement, update: (el: HTMLElement) => void): Promise<boolean>;
+export declare function swapContent(el: HTMLElement, update: SwapUpdate): Promise<boolean>;
+
+/** The callback swapContent runs between its out and in phases: it rewrites `el`. */
+export type SwapUpdate = (el: HTMLElement) => void;
 
 /**
  * Draw the 8x3 thinking matrix (2px cells, 1px gap) in `el` while `el`, or its
