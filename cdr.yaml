@@ -1,0 +1,34 @@
+id: CDR-0019
+type: bug
+title: 'Showcase: fix nine visible mistakes (mic icon, 390px scroll, motion section, demos)'
+intent: 'Edit only showcase/index.html to fix nine visible defects: (1) replace the #level-mic SVG with the capsule mic; (2) stop horizontal scroll at 390px with .g-cell{min-width:0}, .g-demo--col{flex-wrap:nowrap}, the .art-heads auto-fill minmax(min(100%,34rem),1fr) grid, and .art-head{grid-template-columns:1fr} under max-width:600px; (3) style #motion-disc with font: var(--sl-text-sm)/1.4 var(--sl-font-mono), white-space:pre-wrap, overflow-wrap:anywhere, margin:0, using token names that exist in packages/ui-kit; (4) move the kit motion, Agent-is-working and Level meter demos from after </main> into section 05 under its sec-head, keeping the caption and every id; (5) give #motion-tooltip the colours of .sl-tooltip::after from components.css; (6) rebuild #motion-dialog as <dialog class="sl-dialog" open> with sl-dialog__title, __body, __actions (secondary and primary buttons), position:static; margin:0, same id; (7) add the caption "Press Replay to run the three states." beside the thinking matrix, without changing mountThinking; (8) under max-width:600px make header.top position:static, and add scroll-padding-top on html equal to the header height for wider screens; (9) add a click-stepping counter and an icon button whose icon swaps to a check and back, both through swapContent() from packages/ui-kit/motion.js, with no copy-prompt button.'
+rationale: The page currently shows these defects at 1440px and 390px. The change is limited to the showcase page; the kit under packages/ is only read for token, class and function names.
+scope:
+  - showcase/index.html
+constraints:
+  - Do not change anything under packages/, sondalab.tokens.json or package.json.
+  - Do not change the faint control outlines (checkbox, text field, segmented control).
+  - Do not edit test files of earlier changes.
+acceptance_criteria:
+  - '#level-mic contains a rect with x=5.5 y=1.5 width=5 height=8 rx=2.5 and the path ''M3 7.5a5 5 0 0 0 10 0M8 12.5v2'', and no longer contains ''M8 2v7M5 7a3 3 0 0 0 6 0M8 12v2''.'
+  - 'The page''s <style> contains the four 390px rules: .g-cell min-width:0, .g-demo--col flex-wrap:nowrap, the .art-heads minmax(min(100%,34rem),1fr) grid, and .art-head grid-template-columns:1fr inside a max-width:600px media query.'
+  - '#motion-disc is styled with font using var(--sl-text-sm) and var(--sl-font-mono), white-space:pre-wrap, overflow-wrap:anywhere and margin:0, and both tokens are defined in packages/ui-kit.'
+  - The motion demos, the 'Agent is working' demo and the Level meter demo are descendants of the section containing sec-idx 05, after its sec-head and its caption, and not after </main>.
+  - Every element id that existed in showcase/index.html before the change still exists exactly once.
+  - '#motion-tooltip uses the same background and text colour as .sl-tooltip::after in packages/ui-kit/components.css.'
+  - '#motion-dialog is a <dialog> with classes sl-dialog and the open attribute, containing sl-dialog__title, sl-dialog__body and sl-dialog__actions with one secondary and one primary button, styled position:static and margin:0.'
+  - The text 'Press Replay to run the three states.' appears next to the thinking matrix, and mountThinking is unchanged.
+  - header.top has position:static inside a max-width:600px media query, and html has a scroll-padding-top declaration.
+  - The page imports swapContent from packages/ui-kit/motion.js and uses it for a counter and for an icon-button check swap, each wired to a click; no copy-prompt button is added to any card.
+  - 'Existing tests pass unchanged: scripts/showcase-screens.test.mjs, scripts/effects-showcase.test.mjs, scripts/showcase-accent.test.mjs and any other test that reads showcase/index.html.'
+  - No file other than showcase/index.html changes outside the change's own frozen tests.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/sondalab-ui#188
+side_effects:
+  - none
+rollback_plan: Revert the commit; the change touches only showcase/index.html.
+author: assessor
+created_at: "2026-12-03T11:02:37.716Z"
