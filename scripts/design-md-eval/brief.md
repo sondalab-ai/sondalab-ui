@@ -1,6 +1,11 @@
-Build a single-page settings screen for spexr, a desktop IDE app, using the Sondalab design system described in DESIGN.md in this directory. The kit CSS is in ./ui-kit/.
+Using DESIGN.md in this directory, build the settings screen of spexr, a desktop IDE app, as one self-contained HTML page. The kit CSS is in ./ui-kit/.
 
-The page has a header with the product name and a primary action, a form with a text field, a select, a toggle and a checkbox, a list of three recent projects with a tag each, and a footer with a secondary and a danger button.
+The screen has four sections:
+
+- Account: name and email fields, the signed-in plan, and a sign-out button.
+- Editor: font size, tab width, a theme select, and toggles for word wrap and format on save.
+- Agents: a default model select, a toggle for auto-approve, and a list of connected agents with a status tag each.
+- Danger zone: reset all settings and delete the workspace, each behind a danger button.
 
 Use the kit's components and classes wherever they exist. Do not invent classes that look like kit classes.
 
