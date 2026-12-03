@@ -1251,6 +1251,18 @@ swapContent(iconBox, () => { copyIcon.hidden = true; checkIcon.hidden = false; }
 ```
 Do: swap the smallest box that changes (the number, the icon's wrapper), not the whole button. Don't: swap a box whose size changes a lot; the dissolve does not animate layout.
 
+**Segmented control and disclosure — `selectSegment(item)`, `openDisclosure(button)`, `closeDisclosure(button)`, `toggleDisclosure(button)`.** The `segmented` and `disclosure` recipes as helpers, on the overlay helpers' contract: the new state is set in the same task as the call, and what waits for the out phase happens in the same task as its resolution, only when it was not cancelled. `selectSegment(item)` reads the state from `aria-pressed` when the item carries it, `aria-selected` otherwise: on the selected item it resolves `true` and changes nothing; on another item it selects it at once, dissolves it in while the old item dissolves out, both sliding toward the new item (`direction` 1 when it follows the old one in document order, -1 when it precedes it), and unselects the old item when its out phase ends. `openDisclosure(button)` sets `aria-expanded="true"`, unhides the button's `aria-controls` panel and dissolves it in; `closeDisclosure(button)` sets `aria-expanded="false"`, dissolves the panel out and sets `hidden` on it; `toggleDisclosure(button)` closes when `aria-expanded` is `"true"` and opens otherwise. Each resolves `true` when its phases land and `false` when one is cancelled by a later call on the same element. Under reduced motion or a zero duration token the change is immediate. A missing element or a missing `aria-controls` target rejects with a `TypeError`.
+```js
+import { selectSegment, toggleDisclosure } from "@sondalab/ui-kit/motion.js";
+
+segmented.addEventListener("click", (e) => {
+  const item = e.target.closest(".sl-segmented__item");
+  if (item) selectSegment(item);
+});
+summaryButton.addEventListener("click", () => toggleDisclosure(summaryButton));
+```
+Do: let the helper own the state attribute (`aria-selected`, `aria-pressed`, `aria-expanded`) and `hidden`; don't set them yourself around the call.
+
 ## Rules of use (all components)
 
 - **Bind role-vars, never literals.** A component's colour comes from a `--slc-*`/`--sl-*` var. A raw hex fails `sl-audit`.
