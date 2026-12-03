@@ -1,0 +1,46 @@
+id: CDR-0018
+type: feature
+title: Add pixel level meter .sl-level and mountLevel inside the mic button
+intent: 'Add a `.sl-level` component to the kit: a grid of 2px cells (default 10 columns by 4 rows, 20x8px) that shows a live input level. Inside `.sl-icon-btn` the meter replaces the icon in the same box while `aria-pressed="true"`, and is hidden while it is `"false"`. Colours come only from `--slc-*` role-vars: an unlit cell is `color-mix(in oklch, var(--slc-text) 10%, transparent)` and a lit cell is `var(--slc-accent)`. Hover does not lift the button, and there is no blur, gradient or GPU path. Export `mountLevel(el)` from `packages/ui-kit/motion.js`. It builds the cells once and returns `{ set(level), destroy() }`. `set` clamps to 0..1 and treats a non-number as 0. It lights columns from the left, and the front column is dithered with the Bayer matrix of `dither-core.js` (a cell is lit when its threshold is under the fractional part). At level 0 no cell is lit. Under `prefers-reduced-motion: reduce`, `set()` changes nothing and the meter shows one static frame (`rampFrame` if it exists, otherwise every other column lit). `set` toggles attributes or classes only and never reads layout. Also add a showcase demo in the motion section (mic `.sl-icon-btn` with `.sl-level`, an aria-pressed toggle and a level slider, no microphone request). Add `.sl-level` to `catalog.json` and `catalog.md`, with a `COMPONENT_PURPOSE` entry in `scripts/gen-design-md.mjs`. Add one sentence to L4 or L6 of `docs/design-language.md`: the meter shows a live input level, a state, in the accent. Regenerate the agent design-language.md and DESIGN.md with `npm run gen:tokens`.'
+rationale: The kit has no level meter. The product needs one in the mic button while the user dictates. The owner picked on 2026-12-02 to put it inside the button so any button can carry it.
+scope:
+  - packages/ui-kit/components.css
+  - packages/ui-kit/motion.js
+  - packages/ui-kit/agent/catalog.json
+  - packages/ui-kit/agent/catalog.md
+  - packages/ui-kit/agent/design-language.md
+  - packages/ui-kit/agent/DESIGN.md
+  - showcase/index.html
+  - docs/design-language.md
+  - scripts/gen-design-md.mjs
+  - scripts/level.test.mjs
+constraints:
+  - Do not change packages/ui-kit/package.json or sondalab.tokens.json.
+  - Do not edit test files of earlier changes; existing tests must pass unchanged.
+  - No colour literal; only --slc-* role-vars.
+  - No microphone capture code.
+  - Do not create a root DESIGN.md.
+  - The catalog `Consumes:` line must match the roleVars of the catalog.json entry as a set.
+acceptance_criteria:
+  - mountLevel(el) with a minimal DOM stub builds 40 cells (10x4) once and returns an object with set and destroy.
+  - After set(0) no cell is lit.
+  - After set(0.5) the lit cell count is 20, and after set(1) all 40 cells are lit.
+  - set(-1) behaves like set(0), set(2) like set(1), and set('x') or set(NaN) like set(0).
+  - A fractional level lights the front column by the Bayer threshold rule from dither-core.js, so the lit count in the front column is monotonic in the fraction.
+  - 'With prefers-reduced-motion: reduce, set() with any level leaves the cell state unchanged and the static frame is shown.'
+  - set() does not call getBoundingClientRect or read offsetWidth, offsetHeight or any other layout property.
+  - components.css defines .sl-level with 2px cells, with no colour literal, blur or gradient. An unlit cell is color-mix(in oklch, var(--slc-text) 10%, transparent) and a lit cell is var(--slc-accent).
+  - The CSS shows the meter and hides the icon in .sl-icon-btn[aria-pressed="true"], and the reverse for "false".
+  - catalog.json and catalog.md list .sl-level, and the catalog audit passes.
+  - npm run gen:tokens succeeds and the regenerated agent design-language.md and DESIGN.md contain the new sentence.
+  - The existing test suite passes unchanged.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/sondalab-ui#169
+side_effects:
+  - none
+rollback_plan: Revert the commit. The change only adds a new class, a new export, docs, a showcase demo and a test, and the regenerated files are restored by the revert.
+author: assessor
+created_at: "2026-12-03T07:24:42.211Z"

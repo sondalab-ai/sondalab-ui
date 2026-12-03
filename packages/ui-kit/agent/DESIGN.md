@@ -70,6 +70,7 @@ Build every surface on `@sondalab/ui-kit`, the CSS kit that ships these tokens a
 | `empty-state` | primitive | `.sl-empty`, `.sl-empty__title`, `.sl-empty__body` | The message of an empty panel: a title and a body. |
 | `skeleton` | primitive | `.sl-skeleton` | A placeholder block while content loads. |
 | `agent-is-working` | primitive | `.sl-thinking`, `.sl-thinking__matrix`, `.sl-thinking__cell` | The quiet states of an agent at work: the thinking matrix while it is busy, blocks that replace a skeleton, and an image that loads through a mosaic, from `motion.js`. |
+| `level` | primitive | `.sl-level`, `.sl-level__cell` | A pixel level meter: the meter shows a live input level, a state, in the accent; inside an icon button it replaces the glyph while the button is pressed, driven by `mountLevel()` from `motion.js`. |
 | `stat` | primitive | `.sl-stat`, `.sl-stat__value`, `.sl-stat__label` | A figure with its micro label; the value is set in the pixel face. |
 | `nav` | primitive | `.sl-nav`, `.sl-nav__group`, `.sl-nav__item`, `.sl-nav__count` | A sidebar navigation of grouped items with counts; the current item is a tile with the seam. |
 | `list` | primitive | `.sl-list`, `.sl-list__row`, `.sl-list__meta`, `.sl-list--dense` | Rows of items with meta; the selected row is a tile with the seam, and `--dense` tightens the rows. |
@@ -502,6 +503,22 @@ Press <kbd class="sl-kbd">⌘</kbd><kbd class="sl-kbd">K</kbd>, then run <code c
 <script type="module">
   import { mountThinking } from "@sondalab/ui-kit/motion.js";
   mountThinking(document.querySelector(".sl-thinking"));
+</script>
+```
+
+#### `level`
+
+```html
+<button class="sl-icon-btn" aria-pressed="true" aria-label="Dictate">
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <path d="M8 2v7M5 7a3 3 0 0 0 6 0M8 12v2" fill="none" stroke="currentColor" stroke-width="1.3"/>
+  </svg>
+  <span class="sl-level"></span>
+</button>
+<script type="module">
+  import { mountLevel } from "@sondalab/ui-kit/motion.js";
+  const level = mountLevel(document.querySelector(".sl-level"));
+  level.set(0.4);
 </script>
 ```
 

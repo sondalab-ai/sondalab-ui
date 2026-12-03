@@ -21,7 +21,7 @@
    Under prefers-reduced-motion the element lands in its final state at once
    and no mask is applied. */
 
-import { bayerAt, CONTROL_CELL_PX } from './dither-core.js';
+import { bayerAt, CONTROL_CELL_PX, rampFrame } from './dither-core.js';
 
 /** Cells per tile side: the Bayer matrix is 8x8. */
 export const TILE_CELLS = 8;
@@ -597,6 +597,79 @@ export function mountThinking(el) {
   return () => {
     observer?.disconnect();
     clear();
+  };
+}
+
+/* ── the level meter ──────────────────────────────────────────────────────
+   A live input level (a microphone while the user dictates) as a grid of 2px
+   cells, 10 columns by 4 rows, lit from the left in the accent (the colours
+   live in components.css). The front column is dithered through the Bayer
+   matrix: its cell (i, j) is lit when bayerAt(i, j) is under the fractional
+   part of the level, so the count rises with the level and never jumps back.
+   set() only toggles data-on on cells built once; it reads no layout and no
+   style, so it can run on every audio frame. */
+
+/** The level meter: 10 columns by 4 rows of cells (20 x 8px). No token carries it. */
+const LEVEL_COLS = 10;
+const LEVEL_ROWS = 4;
+
+/**
+ * Build the level meter's cells in `el` (an .sl-level) once and return
+ * { set(level), destroy() }. set clamps the level to 0..1 and treats a
+ * non-number as 0; at 0 no cell is lit. Under reduced motion set() changes
+ * nothing and the meter shows one still frame, the dither ramp. destroy()
+ * removes the cells.
+ */
+export function mountLevel(el) {
+  if (!el || !el.ownerDocument) throw new TypeError('motion.js: mountLevel needs an element');
+  const doc = el.ownerDocument;
+  const view = doc.defaultView || globalThis;
+
+  const cells = [];
+  const frag = typeof doc.createDocumentFragment === 'function' ? doc.createDocumentFragment() : null;
+  for (let j = 0; j < LEVEL_ROWS; j++) {
+    for (let i = 0; i < LEVEL_COLS; i++) {
+      const node = doc.createElement('span');
+      node.className = 'sl-level__cell';
+      cells.push({ node, i, j });
+      if (frag) frag.appendChild(node);
+      else el.appendChild(node);
+    }
+  }
+  if (frag) el.appendChild(frag);
+  el.setAttribute('aria-hidden', 'true');
+
+  const still = rampFrame({ cols: LEVEL_COLS, rows: LEVEL_ROWS });
+  const showStill = () => {
+    for (const c of cells) c.node.toggleAttribute('data-on', still[c.j * LEVEL_COLS + c.i] === 1);
+  };
+
+  const paint = (v) => {
+    const x = Math.min(1, Math.max(0, v)) * LEVEL_COLS;
+    const full = Math.floor(x);
+    const frac = x - full;
+    for (const c of cells) {
+      const on = c.i < full || (c.i === full && bayerAt(c.i, c.j) < frac);
+      c.node.toggleAttribute('data-on', on);
+    }
+  };
+
+  if (reducedMotion(view)) showStill();
+  else paint(0);
+
+  return {
+    set(level) {
+      if (reducedMotion(view)) {
+        showStill();
+        return;
+      }
+      const v = typeof level === 'number' && !Number.isNaN(level) ? level : 0;
+      paint(v);
+    },
+    destroy() {
+      for (const c of cells) c.node.remove();
+      cells.length = 0;
+    },
   };
 }
 

@@ -231,6 +231,7 @@ const COMPONENT_PURPOSE = {
   "empty-state": "The message of an empty panel: a title and a body.",
   skeleton: "A placeholder block while content loads.",
   "agent-is-working": "The quiet states of an agent at work: the thinking matrix while it is busy, blocks that replace a skeleton, and an image that loads through a mosaic, from `motion.js`.",
+  level: "A pixel level meter: the meter shows a live input level, a state, in the accent; inside an icon button it replaces the glyph while the button is pressed, driven by `mountLevel()` from `motion.js`.",
   stat: "A figure with its micro label; the value is set in the pixel face.",
   nav: "A sidebar navigation of grouped items with counts; the current item is a tile with the seam.",
   list: "Rows of items with meta; the selected row is a tile with the seam, and `--dense` tightens the rows.",
