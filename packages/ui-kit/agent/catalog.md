@@ -452,6 +452,23 @@ The agent-is-working family: three quiet states for work an agent is doing, all 
 ```
 Consumes: `--slc-text-muted`, `--slc-text`. Do: keep one thinking matrix per operation, on the element that names it, and let `aria-busy` drive it rather than calling it on and off. Don't: colour the matrix with the accent, put a second indicator beside it, or use the mosaic for an image that is already in the cache.
 
+### Level meter — `sl-level` (`__cell`)
+A live input level, such as a microphone while the user dictates, as a grid of `sl-level__cell` squares: 10 columns by 4 rows of 2px cells with no gap, 20 x 8px. An unlit cell is 10% of `--slc-text` (mixed in oklch), a lit cell `--slc-accent`; no blur, no gradient, no GPU path. Inside an `sl-icon-btn` the meter replaces the icon in the same box while the button has `aria-pressed="true"` and is hidden while it is `"false"`; a pressed icon button with no meter keeps its icon, and hover does not lift the button. `mountLevel(el)` from the optional `motion.js` builds the cells once and returns `{ set(level), destroy() }`: `set` clamps the level to 0..1 (a non-number is 0) and lights whole columns from the left, the front column dithered through the Bayer matrix of `dither-core.js`, so at 0 no cell is lit. It toggles a `data-on` attribute and never reads layout, so it can run on every audio frame. Under reduced motion `set` changes nothing and the meter shows one still frame of the dither ramp. The page captures the audio itself; the kit never asks for the microphone. Substrate: **R** App/IDE, **A** Page.
+```html
+<button class="sl-icon-btn" aria-pressed="true" aria-label="Dictate">
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <path d="M8 2v7M5 7a3 3 0 0 0 6 0M8 12v2" fill="none" stroke="currentColor" stroke-width="1.3"/>
+  </svg>
+  <span class="sl-level"></span>
+</button>
+<script type="module">
+  import { mountLevel } from "@sondalab/ui-kit/motion.js";
+  const level = mountLevel(document.querySelector(".sl-level"));
+  level.set(0.4);
+</script>
+```
+Consumes: `--slc-text`, `--slc-accent`. Do: drive `set` from the input you already measure, and let `aria-pressed` say whether the input is live. Don't: use the meter for progress (that is `sl-progress`), or colour it with anything but the accent.
+
 ### Stat — `sl-stat` (`__value` · `__label`)
 A single measured figure with its caption. Substrate: **R** App/Page, **N/A** IDE.
 ```html

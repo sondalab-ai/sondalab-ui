@@ -723,6 +723,18 @@
       ]
     },
     {
+      "id": "level",
+      "kind": "primitive",
+      "classes": [
+        "sl-level",
+        "sl-level__cell"
+      ],
+      "roleVars": [
+        "--slc-text",
+        "--slc-accent"
+      ]
+    },
+    {
       "id": "stat",
       "kind": "primitive",
       "classes": [

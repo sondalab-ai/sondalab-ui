@@ -3734,3 +3734,31 @@ a.sl-breadcrumb__item:hover { color: var(--slc-accent-text); }
   background: color-mix(in srgb, var(--slc-text) 10%, transparent);
 }
 .sl-thinking__cell[data-on] { background: var(--slc-text-muted); }
+
+/* THE LEVEL METER (sl-level). A live input level, a state, in the accent:
+   mountLevel() in motion.js builds 10 by 4 cells of 2px with no gap (20 by
+   8px) and lights them from the left, the front column dithered through the
+   Bayer matrix. An unlit cell is a tenth of the ink over the ground, a lit
+   one the accent. No blur, no gradient, no GPU path. Inside an icon button
+   the meter takes the icon's place in the same box while the button is
+   pressed, and is hidden while it is not; a pressed icon button without a
+   meter keeps its icon. */
+.sl-level {
+  display: inline-grid;
+  grid-template-columns: repeat(10, 2px);
+  grid-template-rows: repeat(4, 2px);
+  gap: 0;
+  flex: none;
+  vertical-align: middle;
+}
+.sl-level__cell {
+  width: 2px;
+  height: 2px;
+  background: color-mix(in oklch, var(--slc-text) 10%, transparent);
+}
+.sl-level__cell[data-on] { background: var(--slc-accent); }
+.sl-icon-btn:not([aria-pressed="true"]) > .sl-level { display: none; }
+/* The icon goes only where a meter is there to replace it. The meter is
+   matched by its class attribute here, so this rule styles the icon alone
+   and every rule that styles the meter names it as .sl-level. */
+.sl-icon-btn[aria-pressed="true"]:has(> [class~="sl-level"]) > :not([class~="sl-level"]) { display: none; }
