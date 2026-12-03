@@ -1,0 +1,39 @@
+id: CDR-0015
+type: feature
+title: Cap lightness of the three accent dots so they reach 3:1 in light theme
+intent: Set the colour of .sl-titlebar__dot (workbench.css background-color), .sl-header__dot (components.css background-color) and .sl-wordmark__dot (components.css color) to oklch(from var(--slc-accent) min(l, var(--slc-edge-accent-lmax, 1)) c h), replacing the bare var(--slc-accent). Light theme caps lightness at 0.59; dark falls back to 1 and paints today's colour. Add a changelog entry under the unreleased version in packages/ui-kit/README.md saying the three dots reach 3:1 in light by capping lightness and that this replaces the 0.36.3 wordmark exemption (leave the 0.36.3 entry untouched). If docs/design-language.md describes the dot colour as the bare accent, update that sentence and regenerate packages/ui-kit/agent/design-language.md and agent/DESIGN.md with npm run gen:tokens. Add a new test that reads the three rules and asserts the capped oklch(from …) form with no colour literal.
+rationale: All three rules currently use the bare --slc-accent, giving 1.65 (amber), 2.80 (introspect) and 2.87 (roboemot) in light theme, below the 3:1 non-text minimum of WCAG 1.4.11. The existing --slc-edge-accent-lmax token already caps lightness in light theme only, so no new token or theme branch is needed.
+scope:
+  - packages/ui-kit/workbench.css
+  - packages/ui-kit/components.css
+  - packages/ui-kit/README.md
+  - packages/ui-kit/agent/design-language.md
+  - packages/ui-kit/agent/DESIGN.md
+  - docs/design-language.md
+  - scripts/accent-dot-contrast.test.mjs
+constraints:
+  - No new token, no per-product branch, no colour literal.
+  - Do not edit packages/ui-kit/package.json or sondalab.tokens.json.
+  - Do not change .sl-lockup__dot.
+  - Do not edit existing test files; scripts/titlebar.test.mjs, scripts/components-token-scope.test.mjs and all *cdr0006*/*cdr0007* tests must pass unchanged.
+  - Do not create a root DESIGN.md.
+  - Dark theme output must not change.
+acceptance_criteria:
+  - 'The .sl-titlebar__dot rule in workbench.css declares background-color: oklch(from var(--slc-accent) min(l, var(--slc-edge-accent-lmax, 1)) c h).'
+  - The .sl-header__dot rule in components.css declares the same capped oklch(from …) value as its background-color.
+  - The .sl-wordmark__dot rule in components.css declares the same capped oklch(from …) value as its color.
+  - None of the three rules contains a hex, rgb() or other colour literal.
+  - The .sl-lockup__dot rule is unchanged.
+  - The README has a new unreleased-version entry about the three dots and the replaced wordmark exemption, and the 0.36.3 entry is unchanged.
+  - scripts/titlebar.test.mjs, scripts/components-token-scope.test.mjs and every scripts/*cdr0006* and *cdr0007* test pass unchanged.
+  - packages/ui-kit/package.json and sondalab.tokens.json are unchanged.
+risk:
+  declared: low
+requires: []
+relates_to:
+  - github:sondalab-ai/sondalab-ui#168
+side_effects:
+  - none
+rollback_plan: Revert the commit; the three dots return to the bare var(--slc-accent) and the docs and generated agent files return to their prior text.
+author: assessor
+created_at: "2026-12-02T22:14:41.810Z"

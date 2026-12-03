@@ -2005,7 +2005,9 @@ textarea.sl-field__input { resize: vertical; min-height: 4.5rem; line-height: va
      <header class="sl-header" data-sl-product="spexr"><div class="sl-wrap">
        <span class="sl-header__mark">spexr<span class="sl-header__dot" aria-hidden="true"></span></span>
      </div></header>
-   header-mark.cdr0007.test.mjs holds the two sets equal. */
+   header-mark.cdr0007.test.mjs holds the two sets equal. Both dots cap the
+   accent's lightness at --slc-edge-accent-lmax (light only), so they hold
+   3:1 on paper; elsewhere the cap falls back to 1. */
 .sl-header__mark {
   flex: none;
   font-family: var(--sl-font-display, system-ui, sans-serif);
@@ -2022,7 +2024,7 @@ textarea.sl-field__input { resize: vertical; min-height: 4.5rem; line-height: va
   margin-inline-start: var(--sl-space-1, 0.25rem);
   vertical-align: 1px;
   border-radius: 50%;
-  background-color: var(--slc-accent);
+  background-color: oklch(from var(--slc-accent) min(l, var(--slc-edge-accent-lmax, 1)) c h);
 }
 
 .sl-invert {
@@ -2880,7 +2882,10 @@ a.sl-breadcrumb__item:hover { color: var(--slc-accent-text); }
   letter-spacing: -0.05em;
   color: var(--slc-text);
 }
-.sl-wordmark__dot { color: var(--slc-accent); }
+/* The accent with its lightness capped where the theme caps an accent edge
+   (--slc-edge-accent-lmax, light only), so the dot holds 3:1 on paper; on
+   other themes the cap falls back to 1 and it is the accent itself. */
+.sl-wordmark__dot { color: oklch(from var(--slc-accent) min(l, var(--slc-edge-accent-lmax, 1)) c h); }
 
 .sl-lockup {
   font-family: var(--sl-font-pixel, var(--sl-font-mono, ui-monospace, monospace));
