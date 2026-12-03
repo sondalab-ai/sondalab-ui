@@ -31,6 +31,16 @@ export declare const LEVELS: number;
 /** The 65 precomputed mask tiles, level 0 (no cell) to 64 (every cell), as CSS url() values. */
 export declare const MASKS: readonly string[];
 export declare const RECIPES: Readonly<Record<MotionRecipe, MotionRecipeSpec>>;
+/**
+ * The in-place content swap: fast both ways and no move, so a counter or an
+ * icon changes where it stands. It is not one of RECIPES: swapContent drives it.
+ */
+export declare const SWAP: {
+  /** [duration token, curve token] for the way in. */
+  readonly in: readonly [string, string];
+  /** [duration token, curve token] for the way out. */
+  readonly out: readonly [string, string];
+};
 
 /** The [column, row] cells level k shows on one 8x8 tile: those where bayerAt(i, j) < k / 64. */
 export declare function levelCells(k: number): Array<[number, number]>;
@@ -67,6 +77,46 @@ export declare function openTooltip(el: HTMLElement): Promise<boolean>;
 export declare function closeTooltip(el: HTMLElement): Promise<boolean>;
 
 /**
+ * Select `item` in its segmented control. The item is selected at once and
+ * dissolves in while the old selected item dissolves out, both on the
+ * 'segmented' recipe, moving toward the new item (direction +1 when it follows
+ * the old one in document order, -1 when it precedes it); the old item is
+ * unselected when its out phase ends. The state attribute is aria-pressed when
+ * the item carries it, aria-selected otherwise. Resolves true when both phases
+ * land (or when the item was already the only selected one), false when
+ * either is cancelled.
+ */
+export declare function selectSegment(item: HTMLElement): Promise<boolean>;
+
+/**
+ * Open a disclosure: set aria-expanded="true" on `button`, unhide its
+ * aria-controls panel, then dissolve the panel in on the 'disclosure' recipe.
+ * Resolves true when it lands, false when cancelled.
+ */
+export declare function openDisclosure(button: HTMLElement): Promise<boolean>;
+
+/**
+ * Close a disclosure: set aria-expanded="false" on `button`, dissolve its
+ * aria-controls panel out on the 'disclosure' recipe, then hide the panel in
+ * the same task as the resolution. Resolves true when hidden, false when
+ * cancelled (the panel stays shown).
+ */
+export declare function closeDisclosure(button: HTMLElement): Promise<boolean>;
+
+/** Close the disclosure when aria-expanded is "true", open it otherwise. */
+export declare function toggleDisclosure(button: HTMLElement): Promise<boolean>;
+
+/**
+ * Dissolve `el` out, call update(el), then dissolve it in. Resolves true when
+ * the in phase has landed, false when a later dissolve or swap on the same
+ * element cancelled it (a later swap carries on from the mask level on
+ * screen). Under reduced motion or a zero --sl-motion-fast, update runs at
+ * once. If update throws, `el` dissolves back in and the promise rejects
+ * with that error.
+ */
+export declare function swapContent(el: HTMLElement, update: (el: HTMLElement) => void): Promise<boolean>;
+
+/**
  * Draw the 8x3 thinking matrix (2px cells, 1px gap) in `el` while `el`, or its
  * closest ancestor with aria-busy, has aria-busy="true"; one step per
  * --sl-motion-mid, one still frame under reduced motion or a zero step. When
@@ -74,6 +124,18 @@ export declare function closeTooltip(el: HTMLElement): Promise<boolean>;
  * stops watching and removes the cells.
  */
 export declare function mountThinking(el: HTMLElement): () => void;
+
+/**
+ * Build the level meter's cells in `el` (an .sl-level) once and return
+ * { set(level), destroy() }. set clamps the level to 0..1 and treats a
+ * non-number as 0; at 0 no cell is lit. Under reduced motion set() changes
+ * nothing and the meter shows one still frame, the dither ramp. destroy()
+ * removes the cells.
+ */
+export declare function mountLevel(el: HTMLElement): {
+  set(level: number): void;
+  destroy(): void;
+};
 
 /**
  * Hide every .sl-skeleton in `container`, then unhide and dissolve in each
