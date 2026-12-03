@@ -39,7 +39,9 @@
     :root[data-sl-theme="high-contrast"] { --bg-grad: none; }
 
     * { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
+    /* The sticky header is about 4rem tall on one row: an in-page jump lands
+       below it, not under it. */
+    html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4rem; }
     body {
       margin: 0;
       background: var(--bg-grad, none), var(--sl-bg-canvas);
@@ -233,10 +235,10 @@
     /* -- component gallery (consumes @sondalab/ui-kit components.css) ----- */
     .gallery { display: grid; grid-template-columns: 1fr; gap: 1px; background: var(--sl-border-subtle); border: 1px solid var(--sl-border-subtle); margin-top: 1.5rem; }
     @media (min-width: 720px) { .gallery { grid-template-columns: 1fr 1fr; } }
-    .g-cell { background: var(--sl-bg-surface); padding: clamp(1.2rem, 2.5vw, 1.7rem); display: flex; flex-direction: column; gap: 0.9rem; }
+    .g-cell { background: var(--sl-bg-surface); padding: clamp(1.2rem, 2.5vw, 1.7rem); display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
     .g-cell > .g-label { font-family: var(--sl-font-mono); font-size: var(--sl-text-micro); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sl-text-muted); }
     .g-demo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
-    .g-demo--col { flex-direction: column; align-items: stretch; }
+    .g-demo--col { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
     .g-cell--wide { grid-column: 1 / -1; }
     /* Inversion band: re-map the component role-vars to the flipped ground.
        This is exactly the Tier-B .invert recipe — border derived from the
@@ -263,7 +265,7 @@
     .art-fields .sl-art-field { min-height: 12rem; padding: 1.2rem 1.3rem; display: flex; flex-direction: column; gap: 0.5rem; border: 1px solid var(--slc-border); border-radius: var(--sl-radius-md, 8px); }
     .art-fields h3 { font-size: 1.05rem; margin: 0; }
     .art-fields p { margin: 0; color: var(--slc-text-secondary); font-size: 0.92rem; }
-    .art-heads { display: grid; grid-template-columns: repeat(auto-fill, minmax(34rem, 1fr)); gap: 1rem; }
+    .art-heads { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr)); gap: 1rem; }
     .art-head { display: grid; grid-template-columns: 1fr 252px; gap: 1.2rem; align-items: center; padding: 1.2rem 1.3rem; border: 1px solid var(--slc-border); border-radius: var(--sl-radius-md, 8px); }
     .art-head h2 { font-size: 1.5rem; margin: 0.4rem 0; }
     .art-head p { margin: 0; color: var(--slc-text-secondary); font-size: 0.92rem; }
@@ -285,6 +287,19 @@
     .art-band { padding: clamp(1.2rem, 2.5vw, 1.7rem); display: flex; flex-direction: column; gap: 0.9rem; }
     footer { border-top: 1px solid var(--sl-border-subtle); padding-block: 2.5rem; }
     footer .cap { max-width: var(--sl-measure); line-height: 1.6; }
+
+    /* -- §05 motion: the kit's demos sit inside the section ---------------- */
+    .sec-sub { padding-block: var(--sl-space-6) 0; border-top: 0; }
+    .sec-sub::before { content: none; }
+    #motion-disc { font: var(--sl-text-sm)/1.4 var(--sl-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+    #motion-count { display: inline-block; min-width: 2ch; font-family: var(--sl-font-pixel); font-size: var(--sl-text-px-2); font-variant-numeric: tabular-nums; line-height: 1; }
+
+    /* -- phone: no sideways scroll, and the header scrolls away ----------- */
+    @media (max-width: 600px) {
+      header.top { position: static; }
+      html { scroll-padding-top: 0; }
+      .art-head { grid-template-columns: 1fr; }
+    }
   </style>
   <!-- spexr's accent fill (its "fill" in agent/accent-registry.json):
        since ui-kit 0.35 themes/products.css sets it as --slc-accent-fill under
@@ -879,6 +894,125 @@
       <div class="wrap">
         <div class="sec-head"><span class="sec-idx">05</span><h2>Motion</h2></div>
         <p class="cap">One easing <b>--sl-motion-ease</b>, three speeds. Entrance = staggered rise (the cards in §03 rose in on load). Zeroed under <b>prefers-reduced-motion</b> via the token layer.</p>
+
+        <!-- Kit motion (motion.js, optional): the 2px dither dissolve on its six
+             recipes. Replay runs every one again; without the module each part
+             still shows and hides, with no motion. -->
+        <section aria-labelledby="motion-demo-title" class="sec-sub">
+          <h2 id="motion-demo-title">Kit motion — the dither dissolve</h2>
+          <p class="cap">motion.js · dissolveIn / dissolveOut on the dialog, toast, tooltip, segmented, disclosure and skeleton recipes, on --sl-motion-* tokens; reduced motion lands each at once</p>
+          <button class="sl-btn sl-btn--ghost sl-btn--sm" id="motion-replay" type="button">Replay the six motions</button>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--sl-space-5); margin-top: var(--sl-space-4); align-items: start">
+            <div>
+              <p class="cap">dialog · mid + enter in, mid + ease out, rises shift-md</p>
+              <dialog class="sl-dialog" id="motion-dialog" open style="position: static; margin: 0; max-width: none; width: auto">
+                <h3 class="sl-dialog__title">Discard changes?</h3>
+                <p class="sl-dialog__body">This cannot be undone.</p>
+                <div class="sl-dialog__actions">
+                  <button class="sl-btn sl-btn--sm" type="button">Keep</button>
+                  <button class="sl-btn sl-btn--primary sl-btn--sm" type="button">Discard</button>
+                </div>
+              </dialog>
+            </div>
+            <div>
+              <p class="cap">toast · mid + enter in, mid + ease out, rises shift-md</p>
+              <div class="sl-toast sl-toast--info" id="motion-toast">
+                <div class="sl-toast__content">
+                  <p class="sl-toast__title">Probe saved</p>
+                  <p class="sl-toast__body">q-8f2a re-runs in 14 days</p>
+                </div>
+              </div>
+            </div>
+            <div>
+              <p class="cap">tooltip · mid + enter in, fast + ease out, rises shift-sm</p>
+              <div id="motion-tooltip" role="tooltip" style="display: inline-block; padding: var(--sl-space-1) var(--sl-space-3); border-radius: var(--sl-radius-sm); background: var(--slc-text); color: var(--slc-raised); font-family: var(--sl-font-sans); font-size: var(--sl-text-xs)">Measured on the canvas ground</div>
+            </div>
+            <div>
+              <p class="cap">segmented · mid + ease, both items slide shift-sm toward the new one</p>
+              <div class="sl-segmented" role="tablist" aria-label="Theme" id="motion-seg">
+                <button class="sl-segmented__item" role="tab" aria-selected="true" type="button">Light</button>
+                <button class="sl-segmented__item" role="tab" aria-selected="false" type="button">Dark</button>
+                <button class="sl-segmented__item" role="tab" aria-selected="false" type="button">Contrast</button>
+              </div>
+            </div>
+            <div>
+              <p class="cap">disclosure · mid + enter in, fast + ease out, drops shift-sm, the height snaps</p>
+              <button class="sl-disclosure" id="motion-disc-btn" type="button" aria-expanded="true" aria-controls="motion-disc">Raw payload</button>
+              <pre id="motion-disc">{ "probe": "q-8f2a", "state": "ok" }</pre>
+            </div>
+            <div>
+              <p class="cap">skeleton to content · slow + ease, rises shift-sm, row by row at the stagger</p>
+              <div id="motion-skel" hidden>
+                <div class="sl-skeleton" style="height: 1rem; width: 70%; margin-bottom: var(--sl-space-2)"></div>
+                <div class="sl-skeleton" style="height: 1rem; width: 55%; margin-bottom: var(--sl-space-2)"></div>
+                <div class="sl-skeleton" style="height: 1rem; width: 62%"></div>
+              </div>
+              <div id="motion-content">
+                <p style="margin: 0 0 var(--sl-space-2)">Resolved 128 probes</p>
+                <p style="margin: 0 0 var(--sl-space-2)">Cache hit on 61 of them</p>
+                <p style="margin: 0">2.1s in all</p>
+              </div>
+            </div>
+            <div>
+              <p class="cap">content swap · a counter · fast out, fast in, in place; click to step it</p>
+              <div style="display: flex; align-items: center; gap: var(--sl-space-3)">
+                <button class="sl-btn sl-btn--sm" id="motion-count-btn" type="button">Step the counter</button>
+                <span id="motion-count" aria-live="polite">0</span>
+              </div>
+            </div>
+            <div>
+              <p class="cap">content swap · an icon · the icon turns into a check, then back</p>
+              <button class="sl-icon-btn" id="motion-save" type="button" aria-label="Save the probe">
+                <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                  <path d="M8 2.5v7M5 6.5l3 3 3-3M3 12.5h10" fill="none" stroke="currentColor" stroke-width="1.3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <!-- Agent is working (motion.js): mountThinking puts an sl-thinking__matrix
+               of 8 x 3 sl-thinking__cell squares before the sl-thinking label while
+               its host is busy; revealBlocks and loadMosaic below. -->
+          <h3 id="agent-working-title" style="margin-top: var(--sl-space-6)">Agent is working</h3>
+          <p class="cap">motion.js · mountThinking while aria-busy, revealBlocks after a skeleton, loadMosaic for an image; 2px cells in Bayer order on --sl-motion-* tokens, no accent, no spinner</p>
+          <button class="sl-btn sl-btn--ghost sl-btn--sm" id="agent-replay" type="button">Replay the three states</button>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--sl-space-5); margin-top: var(--sl-space-4); align-items: start">
+            <div id="agent-think-host" aria-busy="false">
+              <p class="cap">thinking · one step per mid, while aria-busy is true</p>
+              <p class="cap">Press Replay to run the three states.</p>
+              <p class="sl-thinking" id="agent-think" hidden>Reading 4 files</p>
+            </div>
+            <div>
+              <p class="cap">blocks arrive · the skeleton hides, each block dissolves in at the stagger</p>
+              <div id="agent-blocks" aria-busy="false">
+                <div class="sl-skeleton" style="height: 1rem; width: 70%; margin-bottom: var(--sl-space-2)" aria-hidden="true"></div>
+                <div class="sl-skeleton" style="height: 1rem; width: 55%" aria-hidden="true"></div>
+                <p style="margin: 0 0 var(--sl-space-2)" hidden>Found 3 call sites</p>
+                <p style="margin: 0 0 var(--sl-space-2)" hidden>Patched resolve.ts</p>
+                <p style="margin: 0" hidden>Checks pass</p>
+              </div>
+            </div>
+            <div>
+              <p class="cap">an image loads · an 8px mosaic, then the image, each over slow</p>
+              <canvas id="agent-mosaic" style="display: block; width: 8rem; height: 8rem; border-radius: var(--sl-radius-sm)" role="img" aria-label="The Sondalab monogram"></canvas>
+            </div>
+          </div>
+          <!-- Level meter (motion.js): mountLevel builds the 10 x 4 sl-level cells
+               inside the mic icon button; the meter replaces the icon while
+               aria-pressed is true. The slider stands in for the input level: the
+               page never asks for the microphone. -->
+          <h3 id="level-title" style="margin-top: var(--sl-space-6)">Level meter</h3>
+          <p class="cap">motion.js · mountLevel(el).set(level) on 2px cells, the front column in Bayer order, lit in the accent; the meter replaces the mic icon while aria-pressed is true</p>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--sl-space-4); margin-top: var(--sl-space-4)">
+            <button class="sl-icon-btn" id="level-mic" type="button" aria-pressed="false" aria-label="Dictate">
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                <rect x="5.5" y="1.5" width="5" height="8" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.3"/>
+                <path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2" fill="none" stroke="currentColor" stroke-width="1.3"/>
+              </svg>
+              <span class="sl-level" id="level-meter"></span>
+            </button>
+            <input class="sl-slider" id="level-input" type="range" min="0" max="100" value="40" aria-label="Input level" style="--sl-slider-value: 40%; width: 12rem; max-width: 100%">
+          </div>
+        </section>
       </div>
     </section>
     <section id="terminal">
@@ -1369,106 +1503,6 @@ q-0d9e   <span class="sl-term-block__err">✗</span> err    5m</pre>
     </div>
   </header>
 
-  <!-- Kit motion (motion.js, optional): the 2px dither dissolve on its six
-       recipes. Replay runs every one again; without the module each part
-       still shows and hides, with no motion. -->
-  <section aria-labelledby="motion-demo-title" style="padding-block: var(--sl-space-6)">
-    <div class="wrap">
-      <h2 id="motion-demo-title">Kit motion — the dither dissolve</h2>
-      <p class="cap">motion.js · dissolveIn / dissolveOut on the dialog, toast, tooltip, segmented, disclosure and skeleton recipes, on --sl-motion-* tokens; reduced motion lands each at once</p>
-      <button class="sl-btn sl-btn--ghost sl-btn--sm" id="motion-replay" type="button">Replay the six motions</button>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--sl-space-5); margin-top: var(--sl-space-4); align-items: start">
-        <div>
-          <p class="cap">dialog · mid + enter in, mid + ease out, rises shift-md</p>
-          <article class="sl-card" id="motion-dialog">
-            <h3 class="sl-card__title">Discard changes?</h3>
-            <div class="sl-card__body">This cannot be undone.</div>
-          </article>
-        </div>
-        <div>
-          <p class="cap">toast · mid + enter in, mid + ease out, rises shift-md</p>
-          <div class="sl-toast sl-toast--info" id="motion-toast">
-            <div class="sl-toast__content">
-              <p class="sl-toast__title">Probe saved</p>
-              <p class="sl-toast__body">q-8f2a re-runs in 14 days</p>
-            </div>
-          </div>
-        </div>
-        <div>
-          <p class="cap">tooltip · mid + enter in, fast + ease out, rises shift-sm</p>
-          <div id="motion-tooltip" role="tooltip" style="display: inline-block; padding: var(--sl-space-1) var(--sl-space-2); border-radius: var(--sl-radius-sm); background: var(--slc-raised); color: var(--slc-text); box-shadow: var(--slc-depth-cast); font-size: var(--sl-text-xs)">Measured on the canvas ground</div>
-        </div>
-        <div>
-          <p class="cap">segmented · mid + ease, both items slide shift-sm toward the new one</p>
-          <div class="sl-segmented" role="tablist" aria-label="Theme" id="motion-seg">
-            <button class="sl-segmented__item" role="tab" aria-selected="true" type="button">Light</button>
-            <button class="sl-segmented__item" role="tab" aria-selected="false" type="button">Dark</button>
-            <button class="sl-segmented__item" role="tab" aria-selected="false" type="button">Contrast</button>
-          </div>
-        </div>
-        <div>
-          <p class="cap">disclosure · mid + enter in, fast + ease out, drops shift-sm, the height snaps</p>
-          <button class="sl-disclosure" id="motion-disc-btn" type="button" aria-expanded="true" aria-controls="motion-disc">Raw payload</button>
-          <pre id="motion-disc">{ "probe": "q-8f2a", "state": "ok" }</pre>
-        </div>
-        <div>
-          <p class="cap">skeleton to content · slow + ease, rises shift-sm, row by row at the stagger</p>
-          <div id="motion-skel" hidden>
-            <div class="sl-skeleton" style="height: 1rem; width: 70%; margin-bottom: var(--sl-space-2)"></div>
-            <div class="sl-skeleton" style="height: 1rem; width: 55%; margin-bottom: var(--sl-space-2)"></div>
-            <div class="sl-skeleton" style="height: 1rem; width: 62%"></div>
-          </div>
-          <div id="motion-content">
-            <p style="margin: 0 0 var(--sl-space-2)">Resolved 128 probes</p>
-            <p style="margin: 0 0 var(--sl-space-2)">Cache hit on 61 of them</p>
-            <p style="margin: 0">2.1s in all</p>
-          </div>
-        </div>
-      </div>
-      <!-- Agent is working (motion.js): mountThinking puts an sl-thinking__matrix
-           of 8 x 3 sl-thinking__cell squares before the sl-thinking label while
-           its host is busy; revealBlocks and loadMosaic below. -->
-      <h3 id="agent-working-title" style="margin-top: var(--sl-space-6)">Agent is working</h3>
-      <p class="cap">motion.js · mountThinking while aria-busy, revealBlocks after a skeleton, loadMosaic for an image; 2px cells in Bayer order on --sl-motion-* tokens, no accent, no spinner</p>
-      <button class="sl-btn sl-btn--ghost sl-btn--sm" id="agent-replay" type="button">Replay the three states</button>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--sl-space-5); margin-top: var(--sl-space-4); align-items: start">
-        <div id="agent-think-host" aria-busy="false">
-          <p class="cap">thinking · one step per mid, while aria-busy is true</p>
-          <p class="sl-thinking" id="agent-think" hidden>Reading 4 files</p>
-        </div>
-        <div>
-          <p class="cap">blocks arrive · the skeleton hides, each block dissolves in at the stagger</p>
-          <div id="agent-blocks" aria-busy="false">
-            <div class="sl-skeleton" style="height: 1rem; width: 70%; margin-bottom: var(--sl-space-2)" aria-hidden="true"></div>
-            <div class="sl-skeleton" style="height: 1rem; width: 55%" aria-hidden="true"></div>
-            <p style="margin: 0 0 var(--sl-space-2)" hidden>Found 3 call sites</p>
-            <p style="margin: 0 0 var(--sl-space-2)" hidden>Patched resolve.ts</p>
-            <p style="margin: 0" hidden>Checks pass</p>
-          </div>
-        </div>
-        <div>
-          <p class="cap">an image loads · an 8px mosaic, then the image, each over slow</p>
-          <canvas id="agent-mosaic" style="display: block; width: 8rem; height: 8rem; border-radius: var(--sl-radius-sm)" role="img" aria-label="The Sondalab monogram"></canvas>
-        </div>
-      </div>
-      <!-- Level meter (motion.js): mountLevel builds the 10 x 4 sl-level cells
-           inside the mic icon button; the meter replaces the icon while
-           aria-pressed is true. The slider stands in for the input level: the
-           page never asks for the microphone. -->
-      <h3 id="level-title" style="margin-top: var(--sl-space-6)">Level meter</h3>
-      <p class="cap">motion.js · mountLevel(el).set(level) on 2px cells, the front column in Bayer order, lit in the accent; the meter replaces the mic icon while aria-pressed is true</p>
-      <div style="display: flex; align-items: center; gap: var(--sl-space-4); margin-top: var(--sl-space-4)">
-        <button class="sl-icon-btn" id="level-mic" type="button" aria-pressed="false" aria-label="Dictate">
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-            <path d="M8 2v7M5 7a3 3 0 0 0 6 0M8 12v2" fill="none" stroke="currentColor" stroke-width="1.3"/>
-          </svg>
-          <span class="sl-level" id="level-meter"></span>
-        </button>
-        <input class="sl-slider" id="level-input" type="range" min="0" max="100" value="40" aria-label="Input level" style="--sl-slider-value: 40%; width: 12rem">
-      </div>
-    </div>
-  </section>
-
   <footer>
     <div class="wrap">
       <p class="cap">Sondalab Design Language — reference implementation. Consumes <b>@sondalab/ui-kit</b> tokens + themes (Tier A). Spec: <b>docs/design-language.md</b>. Status: PoC implemented (not delivered).</p>
@@ -1486,7 +1520,7 @@ q-0d9e   <span class="sl-term-block__err">✗</span> err    5m</pre>
     // A dissolveOut resolves true at its end, and the part is hidden in the
     // same task, so it never shows again unmasked before it is hidden.
     import {
-      dissolveIn, dissolveOut, selectSegment, openDisclosure, closeDisclosure, toggleDisclosure,
+      dissolveIn, dissolveOut, selectSegment, openDisclosure, closeDisclosure, toggleDisclosure, swapContent,
     } from "../packages/ui-kit/motion.js";
     const byId = (id) => document.getElementById(id);
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -1532,6 +1566,34 @@ q-0d9e   <span class="sl-term-block__err">✗</span> err    5m</pre>
       ]);
     }
     byId("motion-replay").addEventListener("click", replay);
+
+    // Content swap: the counter and the icon change where they stand. A
+    // later click cancels a swap still running, and the latest value lands.
+    const countEl = byId("motion-count");
+    let count = 0;
+    byId("motion-count-btn").addEventListener("click", () => {
+      count += 1;
+      const n = count;
+      swapContent(countEl, (el) => { el.textContent = String(n); });
+    });
+
+    const save = byId("motion-save");
+    const saveIcon = save.querySelector("svg");
+    const savePath = saveIcon.querySelector("path");
+    const SAVE_D = savePath.getAttribute("d");
+    const CHECK_D = "M3 8.5l3 3 7-7";
+    let saving = false;
+    save.addEventListener("click", async () => {
+      if (saving) return;
+      saving = true;
+      try {
+        await swapContent(saveIcon, () => savePath.setAttribute("d", CHECK_D));
+        await wait(1200);
+        await swapContent(saveIcon, () => savePath.setAttribute("d", SAVE_D));
+      } finally {
+        saving = false;
+      }
+    });
   </script>
   <script type="module">
     // Agent is working: the three quiet states. Replay sets the thinking host
