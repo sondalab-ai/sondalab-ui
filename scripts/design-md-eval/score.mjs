@@ -4,16 +4,23 @@
 // which is removed before score() returns.
 
 import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
-import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join, resolve } from "node:path";
+import {
+  allowlistForProduct,
+  auditCss,
+  auditEffectsRuntime,
+  resolveAccentEntry,
+} from "../../packages/ui-kit/agent/sl-audit.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..");
-const AGENT = join(ROOT, "packages", "ui-kit", "agent");
+const KIT = join(ROOT, "packages", "ui-kit");
+const AGENT = join(KIT, "agent");
 const CATALOG = join(AGENT, "catalog.json");
-const SL_AUDIT = join(AGENT, "sl-audit.mjs");
+// The token CSS sl-audit builds its colour allowlist from (its TOKEN_CSS).
+const TOKEN_CSS = ["tokens.css", "themes/light.css", "themes/dark.css", "themes/high-contrast.css"];
 
 /** Every class named in any `classes` array of catalog.json. */
 function catalogClasses() {
@@ -52,24 +59,76 @@ export function countGaps(text) {
     .filter((l) => l.trim() !== "").length;
 }
 
-/** R and A counts from sl-audit.mjs run on the html as a spexr App surface. */
+const PRODUCT = "spexr";
+const SUBSTRATE = "App";
+
+/** Everything `sl-audit --product spexr --substrate App` loads before it reads
+ * a file, resolved the way its main() resolves it. Loaded once, at import, so
+ * the temp file lives for milliseconds: a child `node sl-audit.mjs` kept it in
+ * tmpdir for the whole process start-up, long enough for a concurrent test
+ * file that snapshots tmpdir to see it (and for theirs to show up in ours). */
+function loadAuditConfig() {
+  const json = (p) => JSON.parse(readFileSync(p, "utf8"));
+  let neutrals = null;
+  try {
+    neutrals = json(join(KIT, "neutrals.json"));
+  } catch {
+    /* sl-audit warns and runs on the theme CSS alone */
+  }
+  const cssTexts = [];
+  for (const rel of TOKEN_CSS) {
+    try {
+      cssTexts.push(readFileSync(join(KIT, rel), "utf8"));
+    } catch {
+      /* a theme file may be absent — sl-audit skips it too */
+    }
+  }
+  const registry = json(join(AGENT, "accent-registry.json"));
+  const matrix = json(join(AGENT, "substrate-matrix.json"));
+  let blessed = { deviations: [] };
+  try {
+    blessed = json(join(AGENT, "blessed", `${PRODUCT}.json`));
+  } catch {
+    /* no blessed file — none */
+  }
+  return {
+    allowlistBases: allowlistForProduct({ cssTexts, neutrals, product: PRODUCT }),
+    accentEntry: resolveAccentEntry(registry, PRODUCT),
+    blessed,
+    declaredTier: matrix.tiers?.[PRODUCT] || blessed.tier || null,
+    matrix,
+  };
+}
+
+const CATALOG_CLASSES = catalogClasses();
+const AUDIT_CONFIG = loadAuditConfig();
+
+/** R and A counts from sl-audit.mjs run on the html, written to a temp file,
+ * as a spexr App surface — the same findings its CLI prints, counted. */
 export function auditHtml(html) {
   const dir = mkdtempSync(join(tmpdir(), "design-md-eval-"));
   try {
     const file = join(dir, "page.html");
     writeFileSync(file, String(html));
-    const res = spawnSync(
-      process.execPath,
-      [SL_AUDIT, "--surface", "page.html", "--product", "spexr", "--substrate", "App"],
-      { cwd: dir, encoding: "utf8" },
-    );
-    const out = res.stdout || "";
-    const R = /R-violation \((\d+)\)/.exec(out);
-    const A = /A-deviation \((\d+)\)/.exec(out);
-    if (!R || !A) {
-      throw new Error(`sl-audit gave no counts (exit ${res.status}): ${(res.stderr || out).trim()}`);
-    }
-    return { R: Number(R[1]), A: Number(A[1]) };
+    const text = readFileSync(file, "utf8");
+    const { allowlistBases, accentEntry, blessed, declaredTier, matrix } = AUDIT_CONFIG;
+    const findings = [
+      ...auditCss({
+        css: text,
+        allowlistBases,
+        accentEntry,
+        blessed,
+        declaredTier,
+        substrate: SUBSTRATE,
+        matrix,
+        file: "page.html",
+      }).findings,
+      ...auditEffectsRuntime([{ file: "page.html", text }], { blessed }),
+    ];
+    return {
+      R: findings.filter((f) => f.level === "R").length,
+      A: findings.filter((f) => f.level === "A").length,
+    };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -77,7 +136,7 @@ export function auditHtml(html) {
 
 /** Score one answer: kit classes used, made-up sl-* classes, audit counts, gaps. */
 export async function score({ html = "", gaps = "" } = {}) {
-  const catalog = catalogClasses();
+  const catalog = CATALOG_CLASSES;
   const used = htmlClasses(html);
   return {
     classes: used.filter((c) => catalog.has(c)).length,
