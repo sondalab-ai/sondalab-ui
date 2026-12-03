@@ -110,7 +110,9 @@ const AUDIT_CONFIG = loadAuditConfig();
 export function auditHtml(html) {
   const dir = mkdtempSync(join(HERE, ".audit-tmp-"));
   try {
-    const file = join(dir, "page.html");
+    // No .html extension: a repo test that walks for pages must not pick up a
+    // file that exists for milliseconds and is gone before it is read.
+    const file = join(dir, "answer.tmp");
     writeFileSync(file, String(html));
     const text = readFileSync(file, "utf8");
     const { allowlistBases, accentEntry, blessed, declaredTier, matrix } = AUDIT_CONFIG;
