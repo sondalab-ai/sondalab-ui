@@ -13,6 +13,7 @@
     "gen:agent-docs": "node scripts/gen-agent-docs.mjs",
     "gen:art": "node scripts/gen-art.mjs",
     "test": "node --test scripts/*.test.mjs",
+    "eval:design-md": "node scripts/design-md-eval/run.mjs",
     "audit": "node packages/ui-kit/agent/sl-audit.mjs"
   }
 }
