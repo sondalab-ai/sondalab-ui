@@ -106,6 +106,9 @@ export declare function closeDisclosure(button: HTMLElement): Promise<boolean>;
 /** Close the disclosure when aria-expanded is "true", open it otherwise. */
 export declare function toggleDisclosure(button: HTMLElement): Promise<boolean>;
 
+/** The callback swapContent runs between its out and in phases; it receives the element being swapped. */
+export type SwapUpdate = (el: HTMLElement) => void;
+
 /**
  * Dissolve `el` out, call update(el), then dissolve it in. Resolves true when
  * the in phase has landed, false when a later dissolve or swap on the same
@@ -114,7 +117,7 @@ export declare function toggleDisclosure(button: HTMLElement): Promise<boolean>;
  * once. If update throws, `el` dissolves back in and the promise rejects
  * with that error.
  */
-export declare function swapContent(el: HTMLElement, update: (el: HTMLElement) => void): Promise<boolean>;
+export declare function swapContent(el: HTMLElement, update: SwapUpdate): Promise<boolean>;
 
 /**
  * Draw the 8x3 thinking matrix (2px cells, 1px gap) in `el` while `el`, or its
