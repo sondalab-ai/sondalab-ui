@@ -128,6 +128,9 @@
   border-radius: 50%;
   background-color: oklch(from var(--slc-accent) min(l, var(--slc-edge-accent-lmax, 1)) c h);
 }
+/* On ink there is no cap, so the capped form above is the accent itself;
+   the dark theme names it so, and paints exactly what it painted before. */
+:root[data-sl-theme="dark"] .sl-titlebar__dot { background-color: var(--slc-accent); }
 .sl-titlebar__crumb {
   min-width: 0;
   font-size: 0.8125rem;
