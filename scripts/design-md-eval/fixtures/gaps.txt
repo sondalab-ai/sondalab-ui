@@ -1,0 +1,5 @@
+GAPS:
+- no select component
+
+- no toggle spacing rule
+- no footer layout
