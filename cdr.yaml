@@ -1,0 +1,29 @@
+id: CDR-0021
+type: chore
+title: Release @sondalab/ui-kit 0.46.0
+intent: 'Set packages/ui-kit/package.json version to 0.46.0 (nothing else in that file). In packages/ui-kit/README.md, add one changelog entry ''**0.46.0 — …**'' above the 0.45.0 entry, in the 0.45.0 style: a bold one-line summary, then one bullet per change starting with New:, Changed: or Breaking:. Fold the ''Unreleased — the three accent dots reach 3:1 on paper'' paragraph into it and remove that Unreleased heading. Cover every packages/ui-kit change since 78f49fa, read from git log -p 78f49fa..HEAD -- packages/ui-kit: agent/flavour.md, agent/DESIGN.md, sl-card--bezel, sl-header__mark and sl-header__dot, motion.js (dissolveIn/Out, motion tokens, six recipes, open/close Dialog/Toast/Tooltip, swapContent with SWAP, selectSegment, disclosure helpers, mountThinking, revealBlocks, loadMosaic, mountLevel), .sl-level, the sl-audit advisory motion-tokens check, the workflows/author.md Elevate step, the accent dot lightness cap, and the art fix in 3746b33. Mark a bullet Breaking: only when the diff removes or renames a class, custom property, export or file, or changes the default look of an existing class that a product will see (e.g. the light-theme wordmark dot colour); name what a product must do. This also covers #145.'
+rationale: package.json is at 0.45.0 and README.md still has an Unreleased paragraph above the 0.45.0 entry. Merging a version bump triggers the npm publish workflow.
+scope:
+  - packages/ui-kit/package.json
+  - packages/ui-kit/README.md
+constraints:
+  - Do not change sondalab.tokens.json.
+  - Do not change any file under packages/ui-kit other than package.json and README.md.
+  - Do not edit earlier tests or add test files other than this change's own frozen tests.
+acceptance_criteria:
+  - The package.json version field reads 0.46.0 and every other field is unchanged.
+  - README.md has exactly one '**0.46.0 —' entry, placed above the '**0.45.0 —' entry.
+  - README.md no longer contains '**Unreleased —'; the accent-dot content (3:1 on paper, --slc-edge-accent-lmax cap) appears in the 0.46.0 entry.
+  - 'Every bullet in the 0.46.0 entry starts with New:, Changed: or Breaking: (after bold markers).'
+  - The 0.46.0 entry names flavour.md, DESIGN.md, sl-card--bezel, sl-header__mark, sl-header__dot, dissolveIn, mountLevel, sl-level, the motion-tokens audit check, the Elevate step and 3746b33's art fix.
+  - sondalab.tokens.json and all other files under packages/ui-kit are unchanged, and existing tests pass unchanged.
+risk:
+  declared: medium
+requires: []
+relates_to:
+  - github:sondalab-ai/sondalab-ui#195
+side_effects:
+  - external_call
+rollback_plan: Revert the commit before merge. After merge the npm publish cannot be undone; ship a follow-up patch version or deprecate 0.46.0.
+author: assessor
+created_at: "2026-12-03T21:29:31.407Z"
