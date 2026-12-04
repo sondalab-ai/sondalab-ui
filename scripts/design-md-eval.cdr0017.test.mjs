@@ -61,13 +61,17 @@ test('gaps counts non-empty lines after GAPS:', async () => {
 });
 
 test('audit returns numeric R and A and leaves no temp file', async () => {
-  const before = new Set(readdirSync(tmpdir()));
+  // Only the scorer's own names count: os.tmpdir() is shared with the whole
+  // machine, and ads writes its ads-verify-* files there during every run.
+  const ours = (f) => f.startsWith('.audit-tmp-') || f.startsWith('design-md-eval');
+  const evalDir = join(root, 'scripts/design-md-eval');
+  const before = new Set(readdirSync(tmpdir()).filter(ours));
   const r = await score({ html: kitHtml, gaps: '' });
   assert.equal(typeof r.audit.R, 'number');
   assert.equal(typeof r.audit.A, 'number');
   assert.ok(Number.isFinite(r.audit.R) && Number.isFinite(r.audit.A));
-  const after = readdirSync(tmpdir()).filter((f) => !before.has(f));
-  assert.deepEqual(after, []);
+  assert.deepEqual(readdirSync(tmpdir()).filter((f) => ours(f) && !before.has(f)), []);
+  assert.deepEqual(readdirSync(evalDir).filter(ours), []);
 });
 
 test('brief.md exists and package.json has the eval:design-md script', () => {
