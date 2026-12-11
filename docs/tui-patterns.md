@@ -388,7 +388,7 @@ A toast confirms an action that changed something. It is one line in a rounded b
 ╰────────────────────────────╯
 ```
 
-### When motion is off
+### Motion off (full screen)
 
 The same cases as [When motion is off](#when-motion-is-off). The clock never starts and every value snaps to its target: rows appear and vanish, the scroll jumps, overlays and toasts show and hide in place, and the gradient spinner is the `active` glyph. A confirm delay still applies, because it is a safety rule and not an animation: the button is drawn `dim` until it is ready and `ok` after.
 

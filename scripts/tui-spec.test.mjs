@@ -128,8 +128,8 @@ test("full-screen motion tokens are sane", () => {
 test("tui-patterns.md has Motion (full screen) after Patterns (full screen) and before Robustness", () => {
   const at = DOC.indexOf("\n## Motion (full screen)\n");
   assert.ok(at > 0, "missing section: ## Motion (full screen)");
-  assert.ok(DOC.indexOf("\n## Patterns (full screen)\n") < at, "Motion (full screen) comes before Patterns (full screen)");
-  assert.ok(at < DOC.indexOf("\n## Robustness\n"), "Motion (full screen) comes after Robustness");
+  assert.ok(DOC.indexOf("\n## Patterns (full screen)\n") < at, "Motion (full screen) must come after Patterns (full screen)");
+  assert.ok(at < DOC.indexOf("\n## Robustness\n"), "Motion (full screen) must come before Robustness");
 });
 
 test("spinner frames are exactly ' ░▒▓█▓▒░' and 8 long", () => {
