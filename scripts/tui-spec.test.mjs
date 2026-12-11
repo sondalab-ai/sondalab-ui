@@ -70,7 +70,24 @@ test("new tui tokens carry the decided values", () => {
   assert.deepEqual(tui.progress, { cells: 24, role: "prompt", percentWidth: 4 });
   assert.deepEqual(tui.keys, { up: { unicode: "↑", ascii: "up" }, down: { unicode: "↓", ascii: "dn" } });
   assert.deepEqual(tui.robustness, { osc11TimeoutMs: 100, promptRetries: 3 });
-  assert.deepEqual(tui.motion, { maxFps: 10, firstOutputMs: 100 });
+  assert.deepEqual(tui.motion, {
+    maxFps: 10,
+    firstOutputMs: 100,
+    fullScreenFps: 30,
+    restCells: 0.05,
+    springs: {
+      rowMove: { frequency: 9, damping: 0.85 },
+      rowFade: { frequency: 7, damping: 0.62 },
+      rowLeave: { frequency: 9, damping: 1 },
+      scroll: { frequency: 14, damping: 1 },
+      overlay: { frequency: 9, damping: 0.72 },
+      toast: { frequency: 8, damping: 0.62 },
+      shake: { frequency: 38, damping: 0.18 },
+    },
+    gradientSpinner: { from: "prompt", to: "accent", steps: 24, glyphHz: 12, flowCellsPerSecond: 30 },
+    arming: { from: "dim", to: "ok", ms: 1000 },
+    toast: { ms: 3000, max: 2 },
+  });
   assert.equal(tui.layout.maxWidth, 100);
   assert.deepEqual(
     Object.fromEntries(Object.entries(tui.box).map(([k, v]) => [k, [v.unicode, v.ascii]])),
@@ -89,6 +106,30 @@ test("new tui tokens carry the decided values", () => {
     colorTerm: ["COLORTERM"],
     ascii: ["SONDALAB_ASCII"],
   });
+});
+
+test("full-screen motion tokens are sane", () => {
+  const m = tui.motion;
+  const terminal = loadTokens().terminal;
+  assert.ok(m.fullScreenFps > m.maxFps && m.fullScreenFps <= 30, `fullScreenFps ${m.fullScreenFps}`);
+  assert.ok(m.restCells > 0 && m.restCells < 1, `restCells ${m.restCells}`);
+  assert.deepEqual(Object.keys(m.springs).sort(), ["overlay", "rowFade", "rowLeave", "rowMove", "scroll", "shake", "toast"]);
+  for (const [name, s] of Object.entries(m.springs)) {
+    assert.ok(s.frequency > 0, `springs.${name}.frequency ${s.frequency}`);
+    assert.ok(s.damping > 0 && s.damping <= 1, `springs.${name}.damping ${s.damping}`);
+  }
+  for (const role of [m.gradientSpinner.from, m.gradientSpinner.to, m.arming.from, m.arming.to]) {
+    assert.ok(Object.hasOwn(terminal, role), `${role} is not a terminal role`);
+  }
+  assert.ok(m.gradientSpinner.steps >= 2, `gradientSpinner.steps ${m.gradientSpinner.steps}`);
+  assert.ok(m.arming.ms > 0 && m.toast.ms > 0 && m.toast.max >= 1);
+});
+
+test("tui-patterns.md has Motion (full screen) after Patterns (full screen) and before Robustness", () => {
+  const at = DOC.indexOf("\n## Motion (full screen)\n");
+  assert.ok(at > 0, "missing section: ## Motion (full screen)");
+  assert.ok(DOC.indexOf("\n## Patterns (full screen)\n") < at, "Motion (full screen) must come after Patterns (full screen)");
+  assert.ok(at < DOC.indexOf("\n## Robustness\n"), "Motion (full screen) must come before Robustness");
 });
 
 test("spinner frames are exactly ' ░▒▓█▓▒░' and 8 long", () => {
@@ -173,6 +214,12 @@ test("tui-patterns.md cites each token value it uses (number drift guard)", () =
     `${progress.cells} cells (\`progress.cells\`) in \`${progress.role}\` (\`progress.role\`)`,
     `${motion.maxFps} frames per second (\`motion.maxFps\`)`,
     `${motion.firstOutputMs}ms (\`motion.firstOutputMs\`)`,
+    `${motion.fullScreenFps} frames per second (\`motion.fullScreenFps\`)`,
+    `${motion.toast.ms / 1000}s (\`motion.toast.ms\`)`,
+    `at most ${motion.toast.max} stacked (\`motion.toast.max\`)`,
+    `${motion.arming.ms}ms (\`motion.arming.ms\`)`,
+    `a twentieth of a cell (\`motion.restCells\`)`,
+    ...Object.entries(motion.springs).map(([name, s]) => `frequency ${s.frequency}, damping ${s.damping} (\`motion.springs.${name}\`)`),
     `\`indent\` ${layout.indent} columns, \`labelWidth\` ${layout.labelWidth} columns, \`blankBeforeSummary\` ${layout.blankBeforeSummary} line, \`maxWidth\` ${layout.maxWidth} columns`,
     `right-aligned to ${progress.percentWidth} columns (\`progress.percentWidth\`)`,
     `${robustness.osc11TimeoutMs}ms timeout (\`robustness.osc11TimeoutMs\`)`,

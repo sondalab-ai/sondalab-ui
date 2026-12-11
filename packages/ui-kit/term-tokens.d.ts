@@ -50,10 +50,58 @@ export declare const PROGRESS: {
   readonly percentWidth: number;
 };
 
-/** redraw cap and first-output budget */
+/** redraw cap, first-output budget and full-screen motion (clock, springs, gradient spinner, arming fill, toasts) */
 export declare const MOTION: {
   readonly maxFps: number;
   readonly firstOutputMs: number;
+  readonly fullScreenFps: number;
+  readonly restCells: number;
+  readonly springs: {
+    readonly rowMove: {
+      readonly frequency: number;
+      readonly damping: number;
+    };
+    readonly rowFade: {
+      readonly frequency: number;
+      readonly damping: number;
+    };
+    readonly rowLeave: {
+      readonly frequency: number;
+      readonly damping: number;
+    };
+    readonly scroll: {
+      readonly frequency: number;
+      readonly damping: number;
+    };
+    readonly overlay: {
+      readonly frequency: number;
+      readonly damping: number;
+    };
+    readonly toast: {
+      readonly frequency: number;
+      readonly damping: number;
+    };
+    readonly shake: {
+      readonly frequency: number;
+      readonly damping: number;
+    };
+  };
+  readonly gradientSpinner: {
+    readonly from: string;
+    readonly to: string;
+    readonly steps: number;
+    readonly glyphHz: number;
+    readonly flowCellsPerSecond: number;
+  };
+  readonly arming: {
+    readonly from: string;
+    readonly to: string;
+    readonly ms: number;
+  };
+  readonly toast: {
+    readonly ms: number;
+    readonly max: number;
+  };
 };
 
 /** name -> unicode, ascii: rounded light box drawing and the selection seam */

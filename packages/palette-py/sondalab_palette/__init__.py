@@ -63,10 +63,16 @@ PROGRESS = {
     "percentWidth": 4,
 }
 
-# redraw cap and first-output budget
+# redraw cap, first-output budget and full-screen motion (clock, springs, gradient spinner, arming fill, toasts)
 MOTION = {
     "maxFps": 10,
     "firstOutputMs": 100,
+    "fullScreenFps": 30,
+    "restCells": 0.05,
+    "springs": {"rowMove": {"frequency": 9, "damping": 0.85}, "rowFade": {"frequency": 7, "damping": 0.62}, "rowLeave": {"frequency": 9, "damping": 1}, "scroll": {"frequency": 14, "damping": 1}, "overlay": {"frequency": 9, "damping": 0.72}, "toast": {"frequency": 8, "damping": 0.62}, "shake": {"frequency": 38, "damping": 0.18}},
+    "gradientSpinner": {"from": "prompt", "to": "accent", "steps": 24, "glyphHz": 12, "flowCellsPerSecond": 30},
+    "arming": {"from": "dim", "to": "ok", "ms": 1000},
+    "toast": {"ms": 3000, "max": 2},
 }
 
 # name -> (unicode, ascii): rounded light box drawing and the selection seam

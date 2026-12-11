@@ -18,7 +18,7 @@ L5 applies as written: precise and technical, never marketing. A measured figure
 
 ## Motion
 
-L4 adapted to a terminal: the only motion is the spinner, the progress bar and the decode ([Effects](#effects)). All three are text redrawn in place, and all three are off in the cases under [When motion is off](#when-motion-is-off).
+L4 adapted to a terminal: the only motion is the spinner, the progress bar and the decode ([Effects](#effects)), except in a full-screen view, which follows [Motion (full screen)](#motion-full-screen). All three are text redrawn in place, and all three are off in the cases under [When motion is off](#when-motion-is-off).
 
 ### Response time
 
@@ -50,7 +50,7 @@ The ellipsis `…` marks a running label; its ASCII form is `...`.
 
 ### Redraw
 
-At most 10 frames per second (`motion.maxFps`) for everything that redraws. Rewrite only the cells that changed, never the whole screen. Wrap each frame in synchronized output (DEC private mode 2026, `CSI ? 2026 h` … `CSI ? 2026 l`) where the terminal supports it, so a frame is never shown half drawn.
+At most 10 frames per second (`motion.maxFps`) for everything that redraws, except a full-screen view, whose clock is in [Motion (full screen)](#motion-full-screen). Rewrite only the cells that changed, never the whole screen. Wrap each frame in synchronized output (DEC private mode 2026, `CSI ? 2026 h` … `CSI ? 2026 l`) where the terminal supports it, so a frame is never shown half drawn.
 
 ### When motion is off
 
@@ -345,6 +345,52 @@ q-8f2a   ✓ ok     2m
 q-71c0   ● live   12s
 q-0d9e   ✗ err    5m
 ```
+
+## Motion (full screen)
+
+A long-lived full-screen view (a dashboard the user keeps open in a tab) may move more than line output: rows arrive and leave, the list scrolls, overlays rise and toasts confirm an action. This section replaces the limits of [Motion](#motion) for such a view only. Every rule here is off in the cases under [When motion is off](#when-motion-is-off).
+
+### Clock
+
+One clock drives every animation of the view, at most 30 frames per second (`motion.fullScreenFps`). It runs only while something moves and stops when the last animation rests. An idle view draws nothing and costs no CPU. Each frame follows [Redraw](#redraw): only the changed cells, inside synchronized output.
+
+### Springs
+
+Movement uses damped springs, each with its own angular frequency and damping ratio. A spring rests when it is within a twentieth of a cell (`motion.restCells`) of its target and nearly still; the clock then snaps it to the target.
+
+- **Row move:** frequency 9, damping 0.85 (`motion.springs.rowMove`). A row slides to its new line when a row above it arrives or leaves.
+- **Row fade:** frequency 7, damping 0.62 (`motion.springs.rowFade`). An arriving row grows to full height and colour.
+- **Row leave:** frequency 9, damping 1 (`motion.springs.rowLeave`). A leaving row collapses to zero height, with no overshoot.
+- **Scroll:** frequency 14, damping 1 (`motion.springs.scroll`). The scroll offset follows the selection, with no overshoot.
+- **Overlay:** frequency 9, damping 0.72 (`motion.springs.overlay`). An overlay (a diff over the list) rises from the bottom edge and sinks back.
+- **Toast:** frequency 8, damping 0.62 (`motion.springs.toast`). A toast slides in from the right edge and out again.
+- **Shake:** frequency 38, damping 0.18 (`motion.springs.shake`). A refused action shakes its button sideways and settles.
+
+### Fade
+
+An arriving row blends from the pane ground to its own colours while it grows. A leaving row blends back to the pane ground, then collapses. The blend runs on the truecolor values of the roles; with only 16 colours the row switches colour at the midpoint.
+
+### Gradient spinner
+
+For running work in a full-screen list: a strip of cells whose glyphs change 12 times a second (`motion.gradientSpinner.glyphHz`), painted along a `prompt`→`accent`→`prompt` blend (`motion.gradientSpinner.from`, `motion.gradientSpinner.to`) of 24 colours (`motion.gradientSpinner.steps`) that flows along the strip at 30 cells per second (`motion.gradientSpinner.flowCellsPerSecond`). The glyphs come from `spinner.frames`. The one-cell ramp [Spinner](#spinner) stays the spinner for line output.
+
+### Arming fill
+
+A confirm button that waits before it accepts fills left to right from `dim` to `ok` (`motion.arming.from`, `motion.arming.to`) over its delay, 1000ms (`motion.arming.ms`). Before it is full, the action is refused and the button shakes. The delay belongs to the program, not to the kit: this token describes how the fill looks, and a program with a longer safety delay stretches the fill to it.
+
+### Toasts
+
+A toast confirms an action that changed something. It is one line in a rounded box (`box.*`), in the top-right corner, shown for 3s (`motion.toast.ms`), at most 2 stacked (`motion.toast.max`); a third pushes the oldest out. It slides in from the right edge and out again. A toast never holds a question or an error that needs action: those stay in the view.
+
+```
+╭────────────────────────────╮
+│ ✓ Approved · Sign off #412 │
+╰────────────────────────────╯
+```
+
+### Motion off (full screen)
+
+The same cases as [When motion is off](#when-motion-is-off). The clock never starts and every value snaps to its target: rows appear and vanish, the scroll jumps, overlays and toasts show and hide in place, and the gradient spinner is the `active` glyph. A confirm delay still applies, because it is a safety rule and not an animation: the button is drawn `dim` until it is ready and `ok` after.
 
 ## Robustness
 

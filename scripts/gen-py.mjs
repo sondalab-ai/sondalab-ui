@@ -90,7 +90,7 @@ PROGRESS = {
 ${table(t.tui.progress, "tui.progress")}
 }
 
-# redraw cap and first-output budget
+# redraw cap, first-output budget and full-screen motion (clock, springs, gradient spinner, arming fill, toasts)
 MOTION = {
 ${table(t.tui.motion, "tui.motion")}
 }

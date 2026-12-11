@@ -57,7 +57,7 @@ function constants(t) {
     ["SPINNER", "burst spinner: frames (unicode) / ascii, one column wide, painted in role", tui.spinner],
     ["DECODE", "decode effect: glyphs plus printable ASCII in randomAscii (inclusive code points)", tui.decode],
     ["PROGRESS", "progress bar: cell count, role, percent column width", tui.progress],
-    ["MOTION", "redraw cap and first-output budget", tui.motion],
+    ["MOTION", "redraw cap, first-output budget and full-screen motion (clock, springs, gradient spinner, arming fill, toasts)", tui.motion],
     ["BOX", "name -> unicode, ascii: rounded light box drawing and the selection seam", tui.box],
     ["KEYS", "name -> unicode, ascii: key names in hints", tui.keys],
     ["ROBUSTNESS", "OSC 11 timeout and prompt retry cap", tui.robustness],
