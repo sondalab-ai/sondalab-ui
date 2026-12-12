@@ -90,7 +90,7 @@ PROGRESS = {
 ${table(t.tui.progress, "tui.progress")}
 }
 
-# redraw cap, first-output budget and full-screen motion (clock, springs, gradient spinner, arming fill, toasts)
+# redraw cap, first-output budget and full-screen motion (clock, ambient rate, springs, gradient spinner, arming fill, toasts)
 MOTION = {
 ${table(t.tui.motion, "tui.motion")}
 }
@@ -118,6 +118,11 @@ ${table(t.tui.env, "tui.env")}
 # TUI header: mark rows, accent mask ("a" paints accentRole), compact mark, columns between mark and text
 HEADER = {
 ${table(t.tui.header, "tui.header")}
+}
+
+# live work lanes: edge, track and back glyphs, stage glyphs with roles, comet and wave blends (from, to: a role, ground, ink or #rrggbb; mix: share of to)
+LANES = {
+${table(t.tui.lanes, "tui.lanes")}
 }
 
 

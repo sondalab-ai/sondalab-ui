@@ -49,6 +49,9 @@ function constants(t) {
   }
   if (!Object.hasOwn(t.terminal, t.tui.header.accentRole)) throw new Error(`gen-term-js: tui header: unknown role ${t.tui.header.accentRole}`);
   const tui = t.tui;
+  for (const [name, g] of [["back", tui.lanes.back], ...Object.entries(tui.lanes.stages)]) {
+    if (!Object.hasOwn(t.terminal, g.role)) throw new Error(`gen-term-js: tui lanes ${name}: unknown role ${g.role}`);
+  }
   return [
     ["ROLES", "role -> SGR foreground parameters: ansi16 (the named-ANSI floor) and truecolor (the brand hue)", roles],
     ["GLYPHS", "name -> unicode, ascii and role; ascii on a non-UTF-8 locale, TERM=dumb or SONDALAB_ASCII=1", glyphs],
@@ -57,12 +60,13 @@ function constants(t) {
     ["SPINNER", "burst spinner: frames (unicode) / ascii, one column wide, painted in role", tui.spinner],
     ["DECODE", "decode effect: glyphs plus printable ASCII in randomAscii (inclusive code points)", tui.decode],
     ["PROGRESS", "progress bar: cell count, role, percent column width", tui.progress],
-    ["MOTION", "redraw cap, first-output budget and full-screen motion (clock, springs, gradient spinner, arming fill, toasts)", tui.motion],
+    ["MOTION", "redraw cap, first-output budget and full-screen motion (clock, ambient rate, springs, gradient spinner, arming fill, toasts)", tui.motion],
     ["BOX", "name -> unicode, ascii: rounded light box drawing and the selection seam", tui.box],
     ["KEYS", "name -> unicode, ascii: key names in hints", tui.keys],
     ["ROBUSTNESS", "OSC 11 timeout and prompt retry cap", tui.robustness],
     ["ENV", "setting -> the environment variables that control it", tui.env],
     ["HEADER", 'TUI header: mark rows, accent mask ("a" paints accentRole), compact mark, columns between mark and text', tui.header],
+    ["LANES", "live work lanes: edge, track and back glyphs, stage glyphs with roles, comet and wave blends (from, to: a role, ground, ink or #rrggbb; mix: share of to)", tui.lanes],
   ];
 }
 

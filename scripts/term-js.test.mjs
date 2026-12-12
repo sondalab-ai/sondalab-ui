@@ -185,6 +185,8 @@ test("the constants are the tokens, frozen", () => {
   assert.deepEqual(t.LAYOUT, tok.tui.layout);
   assert.deepEqual(t.HEADER, tok.tui.header);
   assert.deepEqual(t.ENV, tok.tui.env);
+  assert.deepEqual(t.LANES, tok.tui.lanes);
+  assert.ok(Object.isFrozen(t.LANES.stages.active));
   assert.ok(Object.isFrozen(t.GLYPHS.done) && Object.isFrozen(t.SPINNER.frames));
 });
 

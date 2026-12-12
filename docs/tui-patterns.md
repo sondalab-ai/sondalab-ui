@@ -352,7 +352,7 @@ A long-lived full-screen view (a dashboard the user keeps open in a tab) may mov
 
 ### Clock
 
-One clock drives every animation of the view, at most 30 frames per second (`motion.fullScreenFps`). It runs only while something moves and stops when the last animation rests. An idle view draws nothing and costs no CPU. Each frame follows [Redraw](#redraw): only the changed cells, inside synchronized output.
+One clock drives every animation of the view, at most 30 frames per second (`motion.fullScreenFps`). It runs only while something moves and stops when the last animation rests. An idle view draws nothing and costs no CPU. Ambient motion, such as the running lanes of [Live work lanes](#live-work-lanes), runs at a lower rate. Each frame follows [Redraw](#redraw): only the changed cells, inside synchronized output.
 
 ### Springs
 
@@ -391,6 +391,72 @@ A toast confirms an action that changed something. It is one line in a rounded b
 ### Motion off (full screen)
 
 The same cases as [When motion is off](#when-motion-is-off). The clock never starts and every value snaps to its target: rows appear and vanish, the scroll jumps, overlays and toasts show and hide in place, and the gradient spinner is the `active` glyph. A confirm delay still applies, because it is a safety rule and not an animation: the button is drawn `dim` until it is ready and `ok` after.
+
+## Live work lanes
+
+A full-screen view of work that runs right now (a control room of running jobs) shows one lane per job. A lane tells at a glance which stage the job is in, what each finished stage gave and what the running stage does now. This section builds on [Patterns (full screen)](#patterns-full-screen) and [Motion (full screen)](#motion-full-screen). Every motion here is off in the cases under [When motion is off](#when-motion-is-off). Below, `ground` is the pane ground and `ink` the default ink: they are the terminal's own colours, not roles.
+
+```
+▌ #412  Retry a flaky clone                             agentic-dev-system  r1/3
+▌ · plan ━━━━ ✓ tests ━━━━ ▶ IMPLEMENT ━━━━ ○ check ━━━━ ○ review ━━━━ ○ land
+▌             2 frozen
+▌ ▒ Implementing: Retry a flaky clone
+────────────────────────────────────────────────────────────────────────────────
+▌ #97  Cache the token lookup                           agentic-dev-system  r1/3
+▌ · plan ━━━━ ✓ tests ━━━━ ✓ implement ━━━━ ▶ CHECK ━━━━ ○ review ━━━━ ○ land
+▌             2 frozen     2 files
+▌ ▒ quiet for 22 min
+────────────────────────────────────────────────────────────────────────────────
+```
+
+### Lane layout
+
+- **Edge:** every line of a lane starts with `▌` (`lanes.edge`, ASCII `|`) and a space. The edge is `dim`, `prompt` on the selected lane and `warn` on a lane that waits for the user.
+- **Title line:** the reference in `accent`, the title, then, right-aligned, where the job runs in `dim` and its round. The title is cut first, with `…`.
+- **Stage track:** the stages in order, each a glyph and a name, joined by connectors of `━` (`lanes.track`, ASCII `-`) in `dim`. The connectors shrink to fit, so the last stage always shows.
+- **Results line:** under each finished stage, its result in a few words, cut before the next stage starts. A failed result is `err`.
+- **Summary line:** a glyph of the dither ramp, then one line in plain words: what the running stage does now. A lane that waits for the user says so in bold uppercase `warn`, for example `WAITS FOR YOU · sign-off`.
+- **More lines:** a program may add lines under the summary, for example the budget the job used. The stage track and the summary always show.
+- **Rule:** a `dim` line of `─` (`box.horizontal`) closes each lane.
+
+Lanes that wait for the user come first. Agent or user text in a lane is one clean line: no escapes, no line breaks.
+
+### Stage glyphs
+
+| Glyph | ASCII | Role | Means |
+|---|---|---|---|
+| `✓` | `+` | `ok` | done (`lanes.stages.done`) |
+| `▶` | `>` | `accent` | running now, its name in bold uppercase (`lanes.stages.active`) |
+| `○` | `o` | `dim` | not reached yet (`lanes.stages.todo`) |
+| `·` | `.` | `dim` | skipped: this job has no such stage (`lanes.stages.skipped`) |
+
+`▶` and the back marker `◀` are the only pictographs among the tui glyphs. Their default presentation is text, one column wide: send them with no variation selector, so no terminal draws them as emoji.
+
+### Quiet and stale
+
+A job that wrote nothing for a while is not drawn as running: its lane loses its ambient motion, and its summary says for how long, in `dim`, for example `quiet for 22 min`. After a much longer silence the summary says `stale · nothing has run for 13 h` in `warn`. The two thresholds belong to the program, not to the kit: they depend on how often its jobs report.
+
+### Ambient motion
+
+A running lane moves while the view shows, at 10 frames per second (`motion.ambientFps`). Transitions keep the clock of [Motion (full screen)](#motion-full-screen): the clock runs at its full rate only while a transition moves, and drops to the ambient rate when only running lanes move. A hidden view reads nothing and draws nothing. A lane that waits, is paused, quiet or stale has no ambient motion.
+
+- **Comets:** two comets run along the connector after the running stage, each three cells long: a head of `prompt` blended 45% toward `#fff1d6` (`lanes.comet.head`), a warm white; a body of `prompt` blended 55% toward `accent` (`lanes.comet.body`); a tail of `accent` blended 45% toward `ground` (`lanes.comet.tail`).
+- **Scanner:** a dot bounces under the running stage while it has no result to show.
+- **Glow:** the label of the running stage pulses between `prompt` and a warmer white, on a faint `prompt` ground.
+- **Summary glyph:** the glyph before the summary cycles the dither ramp, painted along a `prompt`→`accent` blend.
+
+### Lane transitions
+
+- **Arrive:** a new lane grows to full height with the row move spring and a faint `accent` ground that fades.
+- **Stage done:** the stage that just finished flashes an `ok` ground.
+- **Back:** when the job goes back to an earlier stage for a new round, a `◀` (`lanes.back`, ASCII `<`) in `warn` runs back along the track to that stage, and a one-line banner in the top rule says so for a few seconds.
+- **Waits:** a lane that starts to wait for the user pulses its edge in `warn`.
+- **Done:** a job that finishes well sends a wave along its track before its lane leaves. The stages and connectors the wave passed turn `ok` (`lanes.wave.passed`). At its crest a connector is `ok` blended 80% toward `ink` (`lanes.wave.crest`), and a stage label `ok` blended 70% toward `ink` (`lanes.wave.label`) on `ground` blended 55% toward `ok` (`lanes.wave.labelGround`). A toast confirms it.
+- **Leave:** a lane whose job ends any other way fades toward `ground`. Either way the lane then folds to zero height with the row leave spring.
+
+### Lanes with motion off
+
+The same cases as [When motion is off](#when-motion-is-off). No ambient motion runs and every transition snaps: the running stage is a still `▶` in `accent`, the connectors stay plain `dim` lines, and a lane that leaves is gone at once. The banner and the toasts still show.
 
 ## Robustness
 

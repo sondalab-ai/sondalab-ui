@@ -50,11 +50,12 @@ export declare const PROGRESS: {
   readonly percentWidth: number;
 };
 
-/** redraw cap, first-output budget and full-screen motion (clock, springs, gradient spinner, arming fill, toasts) */
+/** redraw cap, first-output budget and full-screen motion (clock, ambient rate, springs, gradient spinner, arming fill, toasts) */
 export declare const MOTION: {
   readonly maxFps: number;
   readonly firstOutputMs: number;
   readonly fullScreenFps: number;
+  readonly ambientFps: number;
   readonly restCells: number;
   readonly springs: {
     readonly rowMove: {
@@ -174,4 +175,78 @@ export declare const HEADER: {
   readonly compactAccent: string;
   readonly accentRole: string;
   readonly gap: number;
+};
+
+/** live work lanes: edge, track and back glyphs, stage glyphs with roles, comet and wave blends (from, to: a role, ground, ink or #rrggbb; mix: share of to) */
+export declare const LANES: {
+  readonly edge: {
+    readonly unicode: string;
+    readonly ascii: string;
+  };
+  readonly track: {
+    readonly unicode: string;
+    readonly ascii: string;
+  };
+  readonly back: {
+    readonly unicode: string;
+    readonly ascii: string;
+    readonly role: string;
+  };
+  readonly stages: {
+    readonly done: {
+      readonly unicode: string;
+      readonly ascii: string;
+      readonly role: string;
+    };
+    readonly active: {
+      readonly unicode: string;
+      readonly ascii: string;
+      readonly role: string;
+    };
+    readonly todo: {
+      readonly unicode: string;
+      readonly ascii: string;
+      readonly role: string;
+    };
+    readonly skipped: {
+      readonly unicode: string;
+      readonly ascii: string;
+      readonly role: string;
+    };
+  };
+  readonly comet: {
+    readonly head: {
+      readonly from: string;
+      readonly to: string;
+      readonly mix: number;
+    };
+    readonly body: {
+      readonly from: string;
+      readonly to: string;
+      readonly mix: number;
+    };
+    readonly tail: {
+      readonly from: string;
+      readonly to: string;
+      readonly mix: number;
+    };
+  };
+  readonly wave: {
+    readonly passed: string;
+    readonly crest: {
+      readonly from: string;
+      readonly to: string;
+      readonly mix: number;
+    };
+    readonly label: {
+      readonly from: string;
+      readonly to: string;
+      readonly mix: number;
+    };
+    readonly labelGround: {
+      readonly from: string;
+      readonly to: string;
+      readonly mix: number;
+    };
+  };
 };
