@@ -46,7 +46,17 @@ function unicodeGlyphs() {
   tui.decode.glyphs.forEach((g, i) => out.push([`decode.glyphs[${i}]`, g]));
   tui.header.mark.forEach((row, r) => [...row].forEach((g, c) => out.push([`header.mark[${r}][${c}]`, g])));
   [...tui.header.compact].forEach((g, c) => out.push([`header.compact[${c}]`, g]));
+  for (const [path, g] of laneGlyphs()) out.push([path, g.unicode]);
   return out;
+}
+
+/** The glyphs of `tui.lanes` (edge, track, back and the stage glyphs), as [path, glyph] pairs. */
+function laneGlyphs() {
+  const { edge, track, back, stages } = tui.lanes;
+  return [
+    ["lanes.edge", edge], ["lanes.track", track], ["lanes.back", back],
+    ...Object.entries(stages).map(([n, g]) => [`lanes.stages.${n}`, g]),
+  ];
 }
 
 /** Every ASCII fallback the `tui` section defines, as [path, glyph] pairs. */
@@ -56,6 +66,7 @@ function asciiGlyphs() {
   for (const [n, g] of Object.entries(tui.box)) out.push([`box.${n}`, g.ascii]);
   tui.ramp.ascii.forEach((g, i) => out.push([`ramp.ascii[${i}]`, g]));
   tui.spinner.ascii.forEach((g, i) => out.push([`spinner.ascii[${i}]`, g]));
+  for (const [path, g] of laneGlyphs()) out.push([path, g.ascii]);
   return out;
 }
 
@@ -74,6 +85,7 @@ test("new tui tokens carry the decided values", () => {
     maxFps: 10,
     firstOutputMs: 100,
     fullScreenFps: 30,
+    ambientFps: 10,
     restCells: 0.05,
     springs: {
       rowMove: { frequency: 9, damping: 0.85 },
@@ -132,6 +144,56 @@ test("tui-patterns.md has Motion (full screen) after Patterns (full screen) and 
   assert.ok(at < DOC.indexOf("\n## Robustness\n"), "Motion (full screen) must come before Robustness");
 });
 
+test("live work lanes tokens carry the decided values", () => {
+  assert.deepEqual(tui.lanes, {
+    edge: { unicode: "▌", ascii: "|" },
+    track: { unicode: "━", ascii: "-" },
+    back: { unicode: "◀", ascii: "<", role: "warn" },
+    stages: {
+      done: { unicode: "✓", ascii: "+", role: "ok" },
+      active: { unicode: "▶", ascii: ">", role: "accent" },
+      todo: { unicode: "○", ascii: "o", role: "dim" },
+      skipped: { unicode: "·", ascii: ".", role: "dim" },
+    },
+    comet: {
+      head: { from: "prompt", to: "#fff1d6", mix: 0.45 },
+      body: { from: "prompt", to: "accent", mix: 0.55 },
+      tail: { from: "accent", to: "ground", mix: 0.45 },
+    },
+    wave: {
+      passed: "ok",
+      crest: { from: "ok", to: "ink", mix: 0.8 },
+      label: { from: "ok", to: "ink", mix: 0.7 },
+      labelGround: { from: "ground", to: "ok", mix: 0.55 },
+    },
+  });
+});
+
+test("live work lanes tokens are sane", () => {
+  const terminal = loadTokens().terminal;
+  const { motion, lanes } = tui;
+  assert.ok(motion.ambientFps > 0 && motion.ambientFps < motion.fullScreenFps, `ambientFps ${motion.ambientFps}`);
+  for (const [path, g] of [["lanes.back", lanes.back], ...Object.entries(lanes.stages).map(([n, g]) => [`lanes.stages.${n}`, g])]) {
+    assert.ok(Object.hasOwn(terminal, g.role), `${path}: ${g.role} is not a terminal role`);
+  }
+  assert.ok(Object.hasOwn(terminal, lanes.wave.passed), `lanes.wave.passed: ${lanes.wave.passed} is not a terminal role`);
+  // A blend end is a role, the terminal's own ground or ink, or a literal colour.
+  const end = (c) => Object.hasOwn(terminal, c) || c === "ground" || c === "ink" || /^#[0-9a-f]{6}$/.test(c);
+  const blends = [...Object.entries(lanes.comet).map(([n, b]) => [`lanes.comet.${n}`, b]),
+    ...Object.entries(lanes.wave).filter(([, b]) => typeof b === "object").map(([n, b]) => [`lanes.wave.${n}`, b])];
+  for (const [path, b] of blends) {
+    assert.ok(end(b.from) && end(b.to), `${path}: ${b.from} or ${b.to} is not a role, ground, ink or #rrggbb`);
+    assert.ok(b.mix > 0 && b.mix <= 1, `${path}.mix ${b.mix}`);
+  }
+});
+
+test("tui-patterns.md has Live work lanes after Motion (full screen) and before Robustness", () => {
+  const at = DOC.indexOf("\n## Live work lanes\n");
+  assert.ok(at > 0, "missing section: ## Live work lanes");
+  assert.ok(DOC.indexOf("\n## Motion (full screen)\n") < at, "Live work lanes must come after Motion (full screen)");
+  assert.ok(at < DOC.indexOf("\n## Robustness\n"), "Live work lanes must come before Robustness");
+});
+
 test("spinner frames are exactly ' ░▒▓█▓▒░' and 8 long", () => {
   assert.equal(tui.spinner.frames.join(""), " ░▒▓█▓▒░");
   assert.equal(tui.spinner.frames.length, 8);
@@ -162,9 +224,21 @@ test("every unicode glyph in tui is one code point, one column wide, not an emoj
     const cp = cps[0].codePointAt(0);
     assert.ok(cp >= 0x20 && cp < 0x2e80, `${path}: U+${cp.toString(16)} is outside the narrow range`);
     assert.ok(!WIDE_BELOW_2E80.some(([a, b]) => cp >= a && cp <= b), `${path}: U+${cp.toString(16)} is East Asian Width W/F`);
-    assert.doesNotMatch(g, /\p{Extended_Pictographic}|\p{Emoji_Presentation}/u, `${path}: emoji`);
+    assert.doesNotMatch(g, /\p{Emoji_Presentation}/u, `${path}: emoji`);
+    if (!TEXT_PICTOGRAPHS.has(path)) assert.doesNotMatch(g, /\p{Extended_Pictographic}/u, `${path}: emoji`);
     assert.doesNotMatch(g, /\p{M}|\p{Cc}|\p{Cf}/u, `${path}: combining, control or format character`);
   }
+});
+
+// The stage track's ▶ and back marker ◀ are pictographs whose default presentation is text
+// (Emoji_Presentation=No), kept at the owner's request for the live work lanes; tui-patterns.md
+// says to send them with no variation selector. No other tui glyph may be a pictograph.
+const TEXT_PICTOGRAPHS = new Set(["lanes.stages.active", "lanes.back"]);
+
+test("the lane pictographs are the two allowed ones, and the doc says how to send them", () => {
+  assert.equal(tui.lanes.stages.active.unicode, "▶");
+  assert.equal(tui.lanes.back.unicode, "◀");
+  assert.ok(DOC.includes("with no variation selector"), "tui-patterns.md does not say to send ▶ and ◀ with no variation selector");
 });
 
 test("every ascii fallback in tui is one printable ASCII character", () => {
@@ -234,6 +308,16 @@ test("tui-patterns.md cites each token value it uses (number drift guard)", () =
     `${tui.header.mark.length} lines, ${[...tui.header.mark[0]].length} columns, \`header.gap\` ${tui.header.gap} columns from the text`,
     `painted \`${tui.header.accentRole}\` (\`header.accentRole\`)`,
     `the ${[...tui.header.compact].length}-column mark \`header.compact\``,
+    `${motion.ambientFps} frames per second (\`motion.ambientFps\`)`,
+    `\`${tui.lanes.edge.unicode}\` (\`lanes.edge\`, ASCII \`${tui.lanes.edge.ascii}\`)`,
+    `\`${tui.lanes.track.unicode}\` (\`lanes.track\`, ASCII \`${tui.lanes.track.ascii}\`)`,
+    `\`${tui.lanes.back.unicode}\` (\`lanes.back\`, ASCII \`${tui.lanes.back.ascii}\`) in \`${tui.lanes.back.role}\``,
+    ...Object.values(tui.lanes.stages).map((g) => `| \`${g.unicode}\` | \`${g.ascii}\` | \`${g.role}\` |`),
+    ...Object.keys(tui.lanes.stages).map((n) => `(\`lanes.stages.${n}\`)`),
+    ...Object.entries(tui.lanes.comet).map(([n, b]) => `\`${b.from}\` blended ${Math.round(b.mix * 100)}% toward \`${b.to}\` (\`lanes.comet.${n}\`)`),
+    ...Object.entries(tui.lanes.wave).filter(([, b]) => typeof b === "object")
+      .map(([n, b]) => `\`${b.from}\` blended ${Math.round(b.mix * 100)}% toward \`${b.to}\` (\`lanes.wave.${n}\`)`),
+    `turn \`${tui.lanes.wave.passed}\` (\`lanes.wave.passed\`)`,
   ];
   for (const c of cites) assert.ok(DOC.includes(c), `tui-patterns.md does not cite: ${c}`);
 });

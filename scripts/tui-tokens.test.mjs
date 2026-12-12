@@ -41,7 +41,7 @@ test("generated python exposes GLYPHS and LAYOUT", () => {
 });
 
 test("generated python exposes every tui table", () => {
-  for (const name of ["RAMP", "SPINNER", "DECODE", "PROGRESS", "MOTION", "BOX", "KEYS", "ROBUSTNESS", "ENV", "HEADER"]) {
+  for (const name of ["RAMP", "SPINNER", "DECODE", "PROGRESS", "MOTION", "BOX", "KEYS", "ROBUSTNESS", "ENV", "HEADER", "LANES"]) {
     assert.ok(PY.includes(`\n${name} = {\n`), `${name} table missing`);
   }
   assert.ok(PY.includes('"frames": (" ", "░", "▒", "▓", "█", "▓", "▒", "░")'), "spinner frames missing");

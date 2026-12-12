@@ -18,7 +18,7 @@ This top-level `paint()` is the legacy one. A CLI that follows the Term spec (`d
 
 ## Term tokens and the reference helper (0.6.0)
 
-The Term spec's numbers are constants, so a CLI never re-derives them: `GLYPHS`, `LAYOUT`, `RAMP`, `SPINNER`, `DECODE`, `PROGRESS`, `MOTION`, `BOX`, `KEYS`, `ROBUSTNESS`, `ENV` and `HEADER` (0.8.0).
+The Term spec's numbers are constants, so a CLI never re-derives them: `GLYPHS`, `LAYOUT`, `RAMP`, `SPINNER`, `DECODE`, `PROGRESS`, `MOTION`, `BOX`, `KEYS`, `ROBUSTNESS`, `ENV`, `HEADER` (0.8.0) and `LANES` (0.11.0).
 
 `sondalab_palette.term` builds the spec's strings and reads its environment rules. It writes nothing and keeps no time: redraw and timing are the caller's (`SPINNER["intervalMs"]`, `DECODE["frameMs"]`, `MOTION["maxFps"]`).
 
@@ -119,6 +119,7 @@ There is no spinner runner: one needs a thread and a clock, and the palette stay
 
 ### Changelog
 
+- **0.11.0:** `MOTION` gains `ambientFps`, the rate of ambient motion in a full-screen view. The new `LANES` table holds the live work lanes of the Term spec: the lane edge, the stage track and back marker, the stage glyphs with their roles, and the comet and wave colour blends.
 - **0.10.0:** `MOTION` gains the full-screen motion tokens of the Term spec: `fullScreenFps`, `restCells`, `springs` (each a `frequency` and a `damping`), `gradientSpinner`, `arming` and `toast`. `maxFps` and `firstOutputMs` do not change.
 - **0.9.1:** `term.header()` takes keyword-only `ascii=` and `mode=` overrides, so `--ascii`, `--color` and `--no-color` reach the header; unset, it reads `ascii_mode()` and `color_mode()` as before.
 - **0.9.0:** the terminal helpers: `term.paint` (spec colour precedence, ANSI 16 floor, truecolor on opt-in), `term.lockup`, `term.confirm`/`term.choose` with `parse_yes_no`/`parse_choice` and the retry cap, `term.needs_prompt` with `MissingFlag`/`NoValidAnswer` (both `TermError`), `term.summary`, `term.width`/`term.wrap`, `term.error_block`, `term.next_line`, `term.key_hints`/`term.arrows`, `term.heading`/`term.kv_line` (the spec's new Report lines pattern) and `term.enable_vt`; `step_line` takes `mode=` to paint its glyph. **Behaviour change:** `term.header()` returns `""` on a non-TTY stdout and in accessible mode, where it returned the lockup; use `term.lockup()` for `--version`.

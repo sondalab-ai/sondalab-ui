@@ -159,11 +159,12 @@ export const PROGRESS = freeze({
   "percentWidth": 4
 });
 
-/** redraw cap, first-output budget and full-screen motion (clock, springs, gradient spinner, arming fill, toasts) */
+/** redraw cap, first-output budget and full-screen motion (clock, ambient rate, springs, gradient spinner, arming fill, toasts) */
 export const MOTION = freeze({
   "maxFps": 10,
   "firstOutputMs": 100,
   "fullScreenFps": 30,
+  "ambientFps": 10,
   "restCells": 0.05,
   "springs": {
     "rowMove": {
@@ -308,4 +309,78 @@ export const HEADER = freeze({
   "compactAccent": "a.",
   "accentRole": "prompt",
   "gap": 2
+});
+
+/** live work lanes: edge, track and back glyphs, stage glyphs with roles, comet and wave blends (from, to: a role, ground, ink or #rrggbb; mix: share of to) */
+export const LANES = freeze({
+  "edge": {
+    "unicode": "▌",
+    "ascii": "|"
+  },
+  "track": {
+    "unicode": "━",
+    "ascii": "-"
+  },
+  "back": {
+    "unicode": "◀",
+    "ascii": "<",
+    "role": "warn"
+  },
+  "stages": {
+    "done": {
+      "unicode": "✓",
+      "ascii": "+",
+      "role": "ok"
+    },
+    "active": {
+      "unicode": "▶",
+      "ascii": ">",
+      "role": "accent"
+    },
+    "todo": {
+      "unicode": "○",
+      "ascii": "o",
+      "role": "dim"
+    },
+    "skipped": {
+      "unicode": "·",
+      "ascii": ".",
+      "role": "dim"
+    }
+  },
+  "comet": {
+    "head": {
+      "from": "prompt",
+      "to": "#fff1d6",
+      "mix": 0.45
+    },
+    "body": {
+      "from": "prompt",
+      "to": "accent",
+      "mix": 0.55
+    },
+    "tail": {
+      "from": "accent",
+      "to": "ground",
+      "mix": 0.45
+    }
+  },
+  "wave": {
+    "passed": "ok",
+    "crest": {
+      "from": "ok",
+      "to": "ink",
+      "mix": 0.8
+    },
+    "label": {
+      "from": "ok",
+      "to": "ink",
+      "mix": 0.7
+    },
+    "labelGround": {
+      "from": "ground",
+      "to": "ok",
+      "mix": 0.55
+    }
+  }
 });
