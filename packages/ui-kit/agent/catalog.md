@@ -908,9 +908,12 @@ Consumes: `--slc-accent-text`, `--slc-accent-depth`. Do: use it for a single emp
 ### Atmospheric stage — `sl-stage`
 Opt-in Solaris stage container (typically `<body>`, an app shell, or a hero section) that paints a soft overhead product-tinted bloom (`--slc-accent` + `--slc-accent-depth`) directly as a background layer—never creating a Backdrop Root (`isolation: isolate`), so child glass lenses refract cleanly. Automatically disabled in high contrast, forced colours, and `[data-sl-fx="off"]` regions, with Display P3 uplift on wide-gamut displays. Substrate: **A** Page/App/IDE.
 ```html
-<body class="sl-stage">
-  <main class="sl-wrap">…</main>
-</body>
+<div class="sl-stage">
+  <div class="sl-wrap">
+    <p class="sl-eyebrow">Solaris stage</p>
+    <p>Soft overhead product-tinted bloom painted behind the page.</p>
+  </div>
+</div>
 ```
 Consumes: `--slc-accent`, `--slc-accent-depth`, `--slc-glow`. Do: apply once at the page or app-shell level. Don't: nest multiple `.sl-stage` containers or add `isolation: isolate` onto it when glass children sit inside.
 
@@ -1226,7 +1229,10 @@ Bauhaus shapes (quarter disc, square, triangle, bar) drawn on a 2px cell and sha
 </header>
 <section class="sl-art-horizon" style="padding-bottom: 12.5rem"> <h2>…</h2> <p>…</p> </section>
 <article class="sl-card sl-art-wash sl-art-wash--bloom" data-sl-art-seed="7"> … </article>
-<section class="sl-art-wash sl-art-wash--tide sl-art-wash--subtle" data-sl-art-seed="12"> … </section>
+<section class="sl-art-wash sl-art-wash--tide sl-art-wash--subtle" data-sl-art-seed="12">
+  <p class="sl-eyebrow">Watercolor wash</p>
+  <p>Smooth organic pigment with a subtle monochrome noise layer.</p>
+</section>
 ```
 ```js
 import { mountArt } from "@sondalab/ui-kit/art.js";
