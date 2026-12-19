@@ -24,18 +24,28 @@
    MOTION: none. HIGH CONTRAST AND FORCED COLOURS: the stylesheet removes the
    art there; what this file set is not painted. */
 
-import { ART_CELL_PX, POSTERS, HORIZONS, renderPoster, renderHorizon, seedOf, toRgba } from "./art-core.js";
+import {
+  ART_CELL_PX, POSTERS, HORIZONS, WATERCOLOR_SCENES, WATERCOLOR_PALETTES,
+  renderPoster, renderHorizon, renderWatercolor, renderGrain, renderPosterWatercolor, seedOf, toRgba,
+} from "./art-core.js";
+import { roleColour } from "./colour.js";
 
-const POSTER = ".sl-art-poster", HORIZON = ".sl-art-horizon", SEED = "data-sl-art-seed";
+const POSTER = ".sl-art-poster", HORIZON = ".sl-art-horizon", WASH = ".sl-art-wash", SEED = "data-sl-art-seed";
+const ALL = `${POSTER}, ${HORIZON}, ${WASH}`;
 /** A horizon is redrawn when its width crosses a step of this many cells. */
 const STEP = 16;
 /** Every custom property this file sets on a host. */
-const LIVE = ["--_sl-art-live", "--_sl-art-live-bg", "--_sl-art-live-ink"];
+const LIVE = ["--_sl-art-live", "--_sl-art-live-bg", "--_sl-art-live-ink", "--_sl-art-wash", "--_sl-art-wash-grain", "--_sl-art-poster-blend"];
 
 /** The scene an element wears: the first `prefix--name` class of `scenes`, else the first scene. */
 function sceneOf(el, scenes, prefix) {
   const names = Object.keys(scenes);
   return names.find((n) => el.classList.contains(`${prefix}--${n}`)) ?? names[0];
+}
+
+/** Optional curated watercolor palette modifier, or null to follow product tokens. */
+function paletteOf(el) {
+  return Object.keys(WATERCOLOR_PALETTES).find((n) => el.classList.contains(`sl-art-wash--${n}`)) ?? null;
 }
 
 /** A picture's layer as a CSS url() of a PNG, or null where no canvas can encode one. */
@@ -51,26 +61,80 @@ function urlOf(doc, picture, layer) {
   return `url("${canvas.toDataURL("image/png")}")`;
 }
 
+/** Encodes a rendered WatercolorPicture as a CSS url() of a PNG. */
+function washUrlOf(doc, pic) {
+  const canvas = doc.createElement("canvas");
+  canvas.width = pic.width;
+  canvas.height = pic.height;
+  const g = canvas.getContext?.("2d");
+  if (!g) return null;
+  const image = g.createImageData(pic.width, pic.height);
+  image.data.set(pic.data);
+  g.putImageData(image, 0, 0);
+  return `url("${canvas.toDataURL("image/png")}")`;
+}
+
+/** Safe token RGB reader: works in real browsers and degrades gracefully in
+ *  minimal test DOMs where getComputedStyle is absent. */
+function readWashColors(el) {
+  if (typeof getComputedStyle !== "function") return null;
+  try {
+    const a = roleColour(el, "--slc-accent");
+    const b = roleColour(el, "--slc-accent-depth");
+    if (a && b) return [a, b];
+  } catch { /* fall back to default palette */ }
+  return null;
+}
+
 /**
  * Draws the art under `root` and follows elements added later, seed and
- * class changes, and a horizon's width. A poster needs `data-sl-art-seed`;
- * a horizon is always drawn. `mount()` does not call this; call it yourself.
+ * class changes, theme/product switches (for watercolor washes), and a
+ * horizon's width. A poster needs `data-sl-art-seed`; horizons and watercolor
+ * washes are always drawn. `mount()` does not call this; call it yourself.
  * @param {Document|Element} [root]
  * @returns {{stop(): void}}
  */
 export function mountArt(root = document) {
   const doc = root.ownerDocument || root;
-  const drawn = new Map(); // element -> { kind: "poster" | "horizon", key: the picture it shows }
+  const drawn = new Map(); // element -> { kind: "poster" | "horizon" | "wash", key: string | null }
+  const washCache = new Map();
+  const posterBlendCache = new Map();
+  const grainCache = new Map();
   let stopped = false;
+
+  function grainFor(dark) {
+    let grain = grainCache.get(dark);
+    if (!grain) {
+      grain = washUrlOf(doc, renderGrain(128, 1, dark));
+      if (grain) grainCache.set(dark, grain);
+    }
+    return grain;
+  }
 
   function poster(el, state) {
     const seed = seedOf(el.getAttribute(SEED)), name = sceneOf(el, POSTERS, "sl-art-poster");
-    const key = seed ? `${name}:${seed}` : "";
+    const key = `${name}:${seed}`;
     if (state.key === key) return;
     state.key = key;
-    const url = key && urlOf(doc, renderPoster(name, seed), "colour");
-    if (url) el.style.setProperty("--_sl-art-live", url);
+    const liveUrl = seed ? urlOf(doc, renderPoster(name, seed), "colour") : null;
+    if (liveUrl) el.style.setProperty("--_sl-art-live", liveUrl);
     else el.style.removeProperty("--_sl-art-live");
+    let blend = posterBlendCache.get(key);
+    if (!blend) {
+      blend = washUrlOf(doc, renderPosterWatercolor(name, seed, 3));
+      if (blend) {
+        if (posterBlendCache.size > 32) posterBlendCache.clear();
+        posterBlendCache.set(key, blend);
+      }
+    }
+    if (blend) {
+      el.style.setProperty("--_sl-art-poster-blend", blend);
+      const grain = grainFor(name === "orbit");
+      if (grain) el.style.setProperty("--_sl-art-wash-grain", grain);
+    } else {
+      el.style.removeProperty("--_sl-art-poster-blend");
+      el.style.removeProperty("--_sl-art-wash-grain");
+    }
   }
 
   function horizon(el, state) {
@@ -88,13 +152,43 @@ export function mountArt(root = document) {
     else el.style.removeProperty("--_sl-art-live-ink");
   }
 
+  function wash(el, state) {
+    const seed = seedOf(el.getAttribute(SEED));
+    const name = sceneOf(el, WATERCOLOR_SCENES, "sl-art-wash");
+    const pal = paletteOf(el);
+    const theme = doc.documentElement?.getAttribute?.("data-sl-theme") || "dark";
+    const dark = theme !== "light";
+    const colors = pal ? null : readWashColors(el);
+    const colKey = pal || (colors ? colors.map((c) => c.map((n) => Math.round(n * 255)).join(",")).join("|") : "solaris");
+    const wide = (el.clientWidth || 0) >= 560;
+    const w = wide ? 400 : 300, h = wide ? 220 : 200;
+    const key = `${name}:${seed}:${colKey}:${dark ? "d" : "l"}:${w}x${h}`;
+    if (state.key === key) return;
+    state.key = key;
+    let url = washCache.get(key);
+    if (!url) {
+      url = washUrlOf(doc, renderWatercolor(name, w, h, seed, { palette: pal || undefined, colors: colors || undefined, dark }));
+      if (!url) return;
+      if (washCache.size > 48) washCache.clear();
+      washCache.set(key, url);
+    }
+    const grain = grainFor(dark);
+    el.style.setProperty("--_sl-art-wash", url);
+    if (grain) el.style.setProperty("--_sl-art-wash-grain", grain);
+  }
+
   const size = typeof ResizeObserver === "function" && new ResizeObserver((entries) => {
-    for (const e of entries) if (drawn.get(e.target)?.kind === "horizon") horizon(e.target, drawn.get(e.target));
+    for (const e of entries) {
+      const st = drawn.get(e.target);
+      if (st?.kind === "horizon") horizon(e.target, st);
+      else if (st?.kind === "wash") wash(e.target, st);
+    }
   });
 
   /** Forgets an element: its observer and every picture this file set on it. */
   function release(el) {
-    if (drawn.get(el)?.kind === "horizon") size?.unobserve(el);
+    const kind = drawn.get(el)?.kind;
+    if (kind === "horizon" || kind === "wash") size?.unobserve(el);
     drawn.delete(el);
     for (const v of LIVE) el.style.removeProperty(v);
   }
@@ -103,16 +197,19 @@ export function mountArt(root = document) {
    *  changed kind, or lost its class, first gives back what it held. */
   function adopt(el) {
     if (stopped) return;
-    const kind = el.matches(HORIZON) ? "horizon" : el.matches(POSTER) ? "poster" : null;
+    const kind = el.matches(HORIZON) ? "horizon" : el.matches(WASH) ? "wash" : el.matches(POSTER) ? "poster" : null;
     if (drawn.has(el) && drawn.get(el).kind !== kind) release(el);
     if (!kind) return;
-    if (!drawn.has(el)) { drawn.set(el, { kind, key: null }); if (kind === "horizon") size?.observe(el); }
-    (kind === "horizon" ? horizon : poster)(el, drawn.get(el));
+    if (!drawn.has(el)) {
+      drawn.set(el, { kind, key: null });
+      if (kind === "horizon" || kind === "wash") size?.observe(el);
+    }
+    (kind === "horizon" ? horizon : kind === "wash" ? wash : poster)(el, drawn.get(el));
   }
 
   function scan(n) {
-    if (n.matches?.(`${POSTER}, ${HORIZON}`)) adopt(n);
-    for (const el of n.querySelectorAll?.(`${POSTER}, ${HORIZON}`) ?? []) adopt(el);
+    if (n.matches?.(ALL)) adopt(n);
+    for (const el of n.querySelectorAll?.(ALL) ?? []) adopt(el);
   }
 
   scan(root);
@@ -120,7 +217,7 @@ export function mountArt(root = document) {
   const changed = new MutationObserver((records) => {
     let removed = false;
     for (const r of records) {
-      if (r.type === "attributes") { if (drawn.has(r.target) || r.target.matches?.(`${POSTER}, ${HORIZON}`)) adopt(r.target); continue; }
+      if (r.type === "attributes") { if (drawn.has(r.target) || r.target.matches?.(ALL)) adopt(r.target); continue; }
       for (const n of r.addedNodes) if (n.nodeType === 1) scan(n);
       removed ||= r.removedNodes?.length > 0;
     }
@@ -128,11 +225,17 @@ export function mountArt(root = document) {
   });
   changed.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: [SEED, "class"] });
 
+  const themed = doc.documentElement && new MutationObserver(() => {
+    for (const [el, st] of drawn) if (st.kind === "wash") wash(el, st);
+  });
+  themed?.observe(doc.documentElement, { attributes: true, attributeFilter: ["data-sl-theme", "data-sl-product", "style"] });
+
   return {
     stop() {
       stopped = true;
       size?.disconnect();
       changed.disconnect();
+      themed?.disconnect();
     },
   };
 }

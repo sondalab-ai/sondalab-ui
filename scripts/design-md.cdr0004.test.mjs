@@ -431,17 +431,15 @@ test("the settings and form screen rule is in L2, owner-approved, and DESIGN.md 
   for (const part of SETTINGS_PARTS) assert.match(rule, part, `DESIGN.md rule lacks ${part}`);
 });
 
-// ---- criterion 10: the pixel face ----
+// ---- criterion 10: Solaris display register (replaces pixel face, 0.47) ----
 
-test("DESIGN.md lists all six pixel face uses and says the rule is about role, not size", () => {
+test("DESIGN.md documents the Solaris display register (Geist Mono numerals + Geist 600 optical accent, --sl-font-pixel deprecated)", () => {
   const type = section(doc(), /typography/i);
-  const uses = [
-    /section index/i, /card(?:'s)? folio/i, /step number/i, /stat(?:'s)? value/i,
-    /compact lockup/i, /emphasi[sz]ed (?:heading word|word in a heading)/i,
-  ];
-  for (const use of uses) assert.match(type, use, `the pixel face uses lack ${use}`);
-  assert.match(type, /about (?:the )?role, not (?:about )?size/i);
-  assert.match(type, /micro section index[^.\n]*\bmono\b/i);
+  assert.match(type, /--sl-font-pixel[^\n]*deprecated/i);
+  assert.match(type, /\.sl-stat__value[^\n]*--sl-font-mono/i);
+  assert.match(type, /tabular-nums/i);
+  assert.match(type, /\.sl-display-accent[^\n]*--sl-font-display/i);
+  assert.match(type, /compact lockup/i);
 });
 
 // ---- criterion 11: committed, deterministic, current form ----

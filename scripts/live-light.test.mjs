@@ -18,8 +18,8 @@ const COLOUR = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})
 
 test("live-light.js contains no colour literal: hues come from role variables", () => {
   assert.deepEqual(js.match(COLOUR) || [], []);
-  assert.match(js, /roleColour\(el, mode === "run" \? "--slfx-light-a" : "--slc-accent"\)/, "run takes the light, busy the accent");
-  assert.match(js, /roleColour\(el, mode === "run" \? "--slfx-light-b" : "--slfx-depth"\)/, "and its second body");
+  assert.match(js, /roleColour\(el, isLightPair \? "--slfx-light-a" : "--slc-accent"\)/, "run and on take the light, busy the accent");
+  assert.match(js, /roleColour\(el, isLightPair \? "--slfx-light-b" : "--slfx-depth"\)/, "and its second body");
 });
 
 test("importing the module has no side effects", async () => {
@@ -147,7 +147,7 @@ function fakePage({ observe = false } = {}) {
     remove() {}
     closest() { return null; }
     matches(sel) {
-      if (sel.startsWith(".sl-fx-aurora:is(")) return this.classes.has("sl-fx-aurora") && ["busy", "run"].includes(this.attrs["data-sl-fx-live"]);
+      if (sel.startsWith(".sl-fx-aurora:is(")) return this.classes.has("sl-fx-aurora") && ["on", "busy", "run"].includes(this.attrs["data-sl-fx-live"]);
       if (sel === ".sl-fx-aurora") return this.classes.has("sl-fx-aurora");
       return false;
     }
@@ -288,7 +288,7 @@ test("still: a host that attaches while held is drawn once, at the frozen instan
 });
 
 test("still: the flag is watched on the root without re-reading every host's colours", () => {
-  assert.match(js, /attributeFilter: \["data-sl-theme", "style", STILL\]/);
+  assert.match(js, /attributeFilter: \["data-sl-theme", "data-sl-product", "style", STILL\]/);
   assert.match(js, /const STILL = "data-sl-fx-still";/);
   const theme = js.slice(js.indexOf("const theme = new MutationObserver"), js.indexOf("theme.observe("));
   assert.match(theme, /records\.every\(\(r\) => r\.attributeName === STILL\)\) \{ ensureLoop\(\); return; \}/,
@@ -373,4 +373,16 @@ test("still: held while nothing is near, a host coming near and a resize each dr
   page.tick(16);
   assert.ok(near(page.uT.at(-1), frozen), "and the light resumes from there");
   assert.equal(page.queue.length, 1);
+});
+
+test("on: volumetric WebGL aurora curtains attach to live='on' hosts and skip --sweep/--beam", async (t) => {
+  const page = fakePage();
+  t.after(page.restore);
+  const { liveLight } = await freshModule();
+  const host = page.host("on");
+  liveLight(page.doc);
+  assert.ok(host.classes.has("is-live-lit"), "live='on' host receives WebGL aurora curtains");
+  assert.equal(page.tick(16), 1, "draws a frame");
+  const wanted = js.slice(js.indexOf("function wanted("), js.indexOf("function attach("));
+  assert.match(wanted, /\.sl-fx-aurora--sweep, \.sl-fx-aurora--beam/, "sweep and beam keep their own CSS readings");
 });

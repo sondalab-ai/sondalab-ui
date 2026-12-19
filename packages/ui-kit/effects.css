@@ -80,17 +80,10 @@
 
   /* edge geometry — the ring grows INWARD so it never meets the focus outline */
   --slfx-ring-w: 1px;
-  /* 90deg, not 250: the reference's beam lights about 75px of one edge of a
-     320px card — a quarter of the ring — and never three edges at once.
-     Measured on lab/1x (2026-09-12) against border-beam's composer. */
-  --slfx-arc: 90deg;
-  /* the bloom: a band --slfx-bleed deep inside the ring (see the glow's
-     ::before), blurred by --slfx-soft; --slfx-glow is the headroom the glow
-     box takes around the ring — past three sigma plus the band, so the blur
-     is at zero long before any box edge. 6.5px is the reference's own
-     softness at the page's zoom: its glow is gone by 25 CSS px, and a 14px
-     Gaussian cannot fall to nothing in that distance. */
-  --slfx-bloom-w: 12px;
+  /* Solaris (0.47): 108deg optical arc with 14px bloom band for richer light
+     falloff while keeping --slfx-glow headroom exact. */
+  --slfx-arc: 108deg;
+  --slfx-bloom-w: 14px;
   --slfx-soft: 6.5px;
   --slfx-glow: calc(var(--slfx-soft) * 3 + var(--slfx-bloom-w));
 
@@ -1610,8 +1603,8 @@
      +26.5, +19.9, +11.8, +4.0, +0.4, 0. The tail's alpha keeps the 0.75
      ratio (the reference's rose against its green at the edge); only the
      plateau's colour lies on the profiled edge. */
-  --slfx-bloom-hi: color-mix(in srgb, var(--slfx-accent-bloom) 44%, transparent);
-  --slfx-bloom-lo: color-mix(in srgb, var(--slfx-depth-bloom) 33%, transparent);
+  --slfx-bloom-hi: color-mix(in srgb, var(--slfx-accent-bloom) 56%, transparent);
+  --slfx-bloom-lo: color-mix(in srgb, var(--slfx-depth-bloom) 42%, transparent);
   /* How far the bloom's band reaches INWARD from the host's border, before
      the blur. Declared here, on the host, so a component can rebind it and
      the seated glow follows (effects.js copies it across). */
@@ -1666,8 +1659,8 @@
      glow — the owner reported it as a defect on a busy control. 44/33% is the
      register every other bloom in this file uses since the 2026-09-12 fit, and
      it is a halo at that strength. */
-  --slfx-bloom-hi: color-mix(in srgb, var(--slfx-depth-bloom) 44%, transparent);
-  --slfx-bloom-lo: color-mix(in srgb, var(--slfx-depth-bloom) 33%, transparent);
+  --slfx-bloom-hi: color-mix(in srgb, var(--slfx-depth-bloom) 56%, transparent);
+  --slfx-bloom-lo: color-mix(in srgb, var(--slfx-depth-bloom) 42%, transparent);
   --slfx-rim-out: var(--slfx-ring-w);
   --slfx-bloom-out: var(--slfx-bloom-w);
 }
@@ -1968,8 +1961,8 @@
    The mask is two layers intersected: the fade, which holds full strength
    over the lowest tenth and is gone at 62% of the sheet, and a softer band
    repeating on twice the height, whose position climbs. */
-.sl-fx-aurora__glow[data-sl-fx-seated][data-sl-fx-pillars]:not(:has(+ .sl-fx-aurora[data-sl-fx-live="busy"]:not([style*="--slfx-progress"])))::before,
-.sl-fx-aurora__glow[data-sl-fx-seated][data-sl-fx-pillars]:not(:has(+ .sl-fx-aurora[data-sl-fx-live="busy"]:not([style*="--slfx-progress"])))::after {
+.sl-fx-aurora__glow[data-sl-fx-seated][data-sl-fx-pillars]:not(:has(+ .sl-fx-aurora[data-sl-fx-live="busy"]:not([style*="--slfx-progress"]))):not(:has(+ .sl-fx-aurora[data-sl-fx-live="busy"][style*="--slfx-progress"]))::before,
+.sl-fx-aurora__glow[data-sl-fx-seated][data-sl-fx-pillars]:not(:has(+ .sl-fx-aurora[data-sl-fx-live="busy"]:not([style*="--slfx-progress"]))):not(:has(+ .sl-fx-aurora[data-sl-fx-live="busy"][style*="--slfx-progress"]))::after {
   content: "";
   position: absolute;
   inset: -20% -40%;
@@ -1979,40 +1972,81 @@
   transform-origin: 50% 100%;
   -webkit-mask:
     linear-gradient(to top, black 0%, black 10%, transparent 62%) 0 0 / 100% 100% no-repeat,
-    linear-gradient(to top, rgb(0 0 0 / 0.55) 0%, black 22%, rgb(0 0 0 / 0.55) 50%, black 72%, rgb(0 0 0 / 0.55) 100%) 0 0 / 100% 200% repeat-y;
+    linear-gradient(to top, rgb(0 0 0 / 0.34) 0%, black 18%, rgb(0 0 0 / 0.42) 46%, rgb(0 0 0 / 0.94) 72%, rgb(0 0 0 / 0.34) 100%) 0 0 / 100% 200% repeat-y;
   -webkit-mask-composite: source-in;
   mask:
     linear-gradient(to top, black 0%, black 10%, transparent 62%) 0 0 / 100% 100% no-repeat,
-    linear-gradient(to top, rgb(0 0 0 / 0.55) 0%, black 22%, rgb(0 0 0 / 0.55) 50%, black 72%, rgb(0 0 0 / 0.55) 100%) 0 0 / 100% 200% repeat-y;
+    linear-gradient(to top, rgb(0 0 0 / 0.34) 0%, black 18%, rgb(0 0 0 / 0.42) 46%, rgb(0 0 0 / 0.94) 72%, rgb(0 0 0 / 0.34) 100%) 0 0 / 100% 200% repeat-y;
   mask-composite: intersect;
   /* THE ACCENT AND ITS DEPTH COMPANION, ON EVERY THEME (owner, 2026-11-11,
-     lab/curtains-next, pick A "horizon"). Sheet A is the accent, sheet B the
-     depth companion: the pair every other aurora reading is made of. Until
-     0.44 the curtains were the white pole on ink (2026-09-12) and the text
-     ink on paper (2026-09-25); at card size the first read as grey smudges
-     behind the copy and the second as dirt. Colour carries the contrast, so
-     one binding serves ink and paper and no rule branches on the theme. The
-     fade above ends at 62% of the sheet (it ran to the top), so the title and
-     the first lines of the copy sit on clean glass. The two names stay
-     separate because the pair is what beats. */
+     lab/curtains-next, pick A "horizon"; refined Solaris, 0.47). Sheet A is
+     the accent, sheet B its depth companion. Each ray is shaped as an
+     asymmetrical ribbon — a crisp luminous filament core with a soft feathered
+     tail — rising out of a subtle luminous horizon bed so the curtains read as
+     volumetric aurora light rather than disconnected vertical bars. Sheet B's
+     core lifts lightness to >= 0.76 (the gamut-proven run-light floor) so the
+     depth companion glows cleanly on light paper too. */
   --slfx-pillar-a: var(--slfx-accent-vivid, var(--slc-accent, var(--sl-accent-default)));
   --slfx-pillar-b: var(--slfx-depth);
+  --slfx-pillar-a-core: oklch(from var(--slfx-pillar-a) max(l, 0.80) min(c, 0.11) h);
+  --slfx-pillar-b-core: oklch(from var(--slfx-pillar-b) max(l, 0.76) min(calc(c * 1.15), 0.11) h);
 }
-.sl-fx-aurora__glow[data-sl-fx-seated][data-sl-fx-pillars]:not(:has(+ .sl-fx-aurora[data-sl-fx-live="busy"]:not([style*="--slfx-progress"])))::before {
-  background: repeating-linear-gradient(90deg,
-    color-mix(in srgb, var(--slfx-pillar-a) var(--slfx-pillar-a1, 62%), transparent) 0 calc(var(--slfx-pillar-pitch) * 0.1154),
-    transparent calc(var(--slfx-pillar-pitch) * 0.25) calc(var(--slfx-pillar-pitch) * 0.5192),
-    color-mix(in srgb, var(--slfx-pillar-a) var(--slfx-pillar-a2, 54%), transparent) calc(var(--slfx-pillar-pitch) * 0.6346),
-    transparent calc(var(--slfx-pillar-pitch) * 0.7885) var(--slfx-pillar-pitch));
-  background-size: calc(var(--slfx-pillar-pitch) * 3.0769) 100%;
+.sl-fx-aurora__glow[data-sl-fx-seated][data-sl-fx-pillars]:not(:has(+ .sl-fx-aurora[data-sl-fx-live="busy"]:not([style*="--slfx-progress"]))):not(:has(+ .sl-fx-aurora[data-sl-fx-live="busy"][style*="--slfx-progress"]))::before {
+  background:
+    repeating-linear-gradient(90deg,
+      transparent 0,
+      color-mix(in srgb, var(--slfx-pillar-a) var(--slfx-pillar-a1, 78%), transparent) calc(var(--slfx-pillar-pitch) * 0.045),
+      color-mix(in srgb, var(--slfx-pillar-a-core) 88%, transparent) calc(var(--slfx-pillar-pitch) * 0.09),
+      color-mix(in srgb, var(--slfx-pillar-a) 44%, transparent) calc(var(--slfx-pillar-pitch) * 0.19),
+      transparent calc(var(--slfx-pillar-pitch) * 0.34) calc(var(--slfx-pillar-pitch) * 0.48),
+      color-mix(in srgb, var(--slfx-pillar-a) var(--slfx-pillar-a2, 68%), transparent) calc(var(--slfx-pillar-pitch) * 0.56),
+      color-mix(in srgb, var(--slfx-pillar-a-core) 74%, transparent) calc(var(--slfx-pillar-pitch) * 0.62),
+      color-mix(in srgb, var(--slfx-pillar-b-core) 32%, transparent) calc(var(--slfx-pillar-pitch) * 0.72),
+      transparent calc(var(--slfx-pillar-pitch) * 0.88) var(--slfx-pillar-pitch)),
+    linear-gradient(to top,
+      color-mix(in srgb, var(--slfx-pillar-a) 34%, transparent) 0%,
+      color-mix(in srgb, var(--slfx-pillar-a) 12%, transparent) 22%,
+      transparent 48%);
+  background-size: calc(var(--slfx-pillar-pitch) * 3.0769) 100%, 100% 100%;
 }
-.sl-fx-aurora__glow[data-sl-fx-seated][data-sl-fx-pillars]:not(:has(+ .sl-fx-aurora[data-sl-fx-live="busy"]:not([style*="--slfx-progress"])))::after {
-  background: repeating-linear-gradient(90deg,
-    color-mix(in srgb, var(--slfx-pillar-b) var(--slfx-pillar-b1, 58%), transparent) 0 calc(var(--slfx-pillar-pitch) * 0.14),
-    transparent calc(var(--slfx-pillar-pitch) * 0.30) calc(var(--slfx-pillar-pitch) * 0.62),
-    color-mix(in srgb, var(--slfx-pillar-b) var(--slfx-pillar-b2, 48%), transparent) calc(var(--slfx-pillar-pitch) * 0.74),
-    transparent calc(var(--slfx-pillar-pitch) * 0.90) calc(var(--slfx-pillar-pitch) * 1.1));
-  background-size: calc(var(--slfx-pillar-pitch) * 4.6154) 100%;
+.sl-fx-aurora__glow[data-sl-fx-seated][data-sl-fx-pillars]:not(:has(+ .sl-fx-aurora[data-sl-fx-live="busy"]:not([style*="--slfx-progress"]))):not(:has(+ .sl-fx-aurora[data-sl-fx-live="busy"][style*="--slfx-progress"]))::after {
+  background:
+    repeating-linear-gradient(90deg,
+      transparent 0,
+      color-mix(in srgb, var(--slfx-pillar-b) var(--slfx-pillar-b1, 72%), transparent) calc(var(--slfx-pillar-pitch) * 0.055),
+      color-mix(in srgb, var(--slfx-pillar-b-core) 84%, transparent) calc(var(--slfx-pillar-pitch) * 0.115),
+      color-mix(in srgb, var(--slfx-pillar-b-core) 38%, transparent) calc(var(--slfx-pillar-pitch) * 0.24),
+      transparent calc(var(--slfx-pillar-pitch) * 0.40) calc(var(--slfx-pillar-pitch) * 0.56),
+      color-mix(in srgb, var(--slfx-pillar-b) var(--slfx-pillar-b2, 62%), transparent) calc(var(--slfx-pillar-pitch) * 0.65),
+      color-mix(in srgb, var(--slfx-pillar-b-core) 72%, transparent) calc(var(--slfx-pillar-pitch) * 0.71),
+      color-mix(in srgb, var(--slfx-pillar-a-core) 28%, transparent) calc(var(--slfx-pillar-pitch) * 0.84),
+      transparent calc(var(--slfx-pillar-pitch) * 0.98) calc(var(--slfx-pillar-pitch) * 1.1)),
+    linear-gradient(to top,
+      color-mix(in srgb, var(--slfx-pillar-b-core) 30%, transparent) 0%,
+      color-mix(in srgb, var(--slfx-pillar-b-core) 10%, transparent) 24%,
+      transparent 50%);
+  background-size: calc(var(--slfx-pillar-pitch) * 4.6154) 100%, 100% 100%;
+}
+/* Determinate progress (--slfx-progress) on a pillars-seated glow: the
+   perimeter arc IS the value, so the CSS curtains stand down (above) and the
+   base ::before conic bloom moves back onto the border with a soft inward fade. */
+.sl-fx-aurora__glow[data-sl-fx-seated][data-sl-fx-pillars]:has(+ .sl-fx-aurora[data-sl-fx-live="busy"][style*="--slfx-progress"]) {
+  --slfx-bloom-inset: 1px;
+  filter: blur(var(--slfx-soft));
+}
+.sl-fx-aurora__glow[data-sl-fx-seated][data-sl-fx-pillars]:has(+ .sl-fx-aurora[data-sl-fx-live="busy"][style*="--slfx-progress"])::before {
+  -webkit-mask:
+    linear-gradient(to bottom, black, transparent) top / 100% calc(var(--slfx-bleed) * 2) no-repeat,
+    linear-gradient(to top, black, transparent) bottom / 100% calc(var(--slfx-bleed) * 2) no-repeat,
+    linear-gradient(to right, black, transparent) left / calc(var(--slfx-bleed) * 2) 100% no-repeat,
+    linear-gradient(to left, black, transparent) right / calc(var(--slfx-bleed) * 2) 100% no-repeat;
+  -webkit-mask-composite: source-over;
+  mask:
+    linear-gradient(to bottom, black, transparent) top / 100% calc(var(--slfx-bleed) * 2) no-repeat,
+    linear-gradient(to top, black, transparent) bottom / 100% calc(var(--slfx-bleed) * 2) no-repeat,
+    linear-gradient(to right, black, transparent) left / calc(var(--slfx-bleed) * 2) 100% no-repeat,
+    linear-gradient(to left, black, transparent) right / calc(var(--slfx-bleed) * 2) 100% no-repeat;
+  mask-composite: add;
 }
 /* THE BULGE, HALVED ON A CURTAINED PANE (owner's pick D). The lens's convex
    stage displaces by a fraction of the box, so it bends straight curtains
@@ -2038,14 +2072,14 @@
   --slfx-beam-b: oklch(from var(--slfx-accent-vivid) l c calc(h + 180));
   --slfx-beam-c: oklch(from var(--slfx-accent-vivid) l c calc(h + 150));
   --slfx-beam-tail: color-mix(in srgb, var(--slfx-depth-vivid) 75%, transparent);
-  --slfx-bloom-hi: color-mix(in srgb, var(--slfx-accent-bloom) 44%, transparent);
-  --slfx-bloom-lo: color-mix(in srgb, var(--slfx-depth-bloom) 33%, transparent);
+  --slfx-bloom-hi: color-mix(in srgb, var(--slfx-accent-bloom) 56%, transparent);
+  --slfx-bloom-lo: color-mix(in srgb, var(--slfx-depth-bloom) 42%, transparent);
 }
 .sl-fx-aurora--rim[data-sl-fx-live="busy"] {
   --slfx-beam: var(--slfx-rim-beam);
   --slfx-beam-tail: color-mix(in srgb, var(--slfx-beam) 85%, transparent);
-  --slfx-bloom-hi: color-mix(in srgb, var(--slfx-depth-bloom) 44%, transparent);
-  --slfx-bloom-lo: color-mix(in srgb, var(--slfx-depth-bloom) 33%, transparent);
+  --slfx-bloom-hi: color-mix(in srgb, var(--slfx-depth-bloom) 56%, transparent);
+  --slfx-bloom-lo: color-mix(in srgb, var(--slfx-depth-bloom) 42%, transparent);
 }
 
 /* Determinate — the arc length is the value; nothing rotates. The edge of a
@@ -2594,28 +2628,28 @@
      written per host by seatGlow(), drops each glow somewhere inside every
      one of its cycles. The multipliers differ per clock, so the phase moves
      the formation apart rather than shifting it whole. */
-  @keyframes slfx-pillar-sway-a { 0%, 100% { translate: -11% 0; } 50% { translate: 9% 0; } }
-  @keyframes slfx-pillar-sway-b { 0%, 100% { translate: 10% 0; } 50% { translate: -12% 0; } }
-  @keyframes slfx-pillar-lean-a { 0%, 100% { transform: skewX(-9deg); } 50% { transform: skewX(7deg); } }
-  @keyframes slfx-pillar-lean-b { 0%, 100% { transform: skewX(8deg); } 50% { transform: skewX(-10deg); } }
-  @keyframes slfx-pillar-width { 0%, 100% { scale: 1 1; } 50% { scale: 1.12 1; } }
+  @keyframes slfx-pillar-sway-a { 0%, 100% { translate: -13% 0; } 50% { translate: 11% 0; } }
+  @keyframes slfx-pillar-sway-b { 0%, 100% { translate: 12% 0; } 50% { translate: -14% 0; } }
+  @keyframes slfx-pillar-lean-a { 0%, 100% { transform: skewX(-11deg); } 50% { transform: skewX(9deg); } }
+  @keyframes slfx-pillar-lean-b { 0%, 100% { transform: skewX(10deg); } 50% { transform: skewX(-12deg); } }
+  @keyframes slfx-pillar-width { 0%, 100% { scale: 0.96 1; } 50% { scale: 1.16 1; } }
   @keyframes slfx-pillar-rise {
     from { -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; }
     to   { -webkit-mask-position: 0 0, 0 -100%; mask-position: 0 0, 0 -100%; }
   }
   [data-sl-fx="on"] .sl-fx-aurora__glow[data-sl-fx-seated][data-sl-fx-pillars]:has(+ .sl-fx-aurora[data-sl-fx-live="on"])::before {
     animation:
-      slfx-pillar-sway-a 41s ease-in-out calc(var(--slfx-pillar-phase, 0) * -41s) infinite,
-      slfx-pillar-lean-a 23s ease-in-out calc(var(--slfx-pillar-phase, 0) * -23s) infinite,
-      slfx-pillar-width 29s ease-in-out calc(var(--slfx-pillar-phase, 0) * -29s) infinite,
-      slfx-pillar-rise 15s linear calc(var(--slfx-pillar-phase, 0) * -15s) infinite;
+      slfx-pillar-sway-a 19s ease-in-out calc(var(--slfx-pillar-phase, 0) * -19s) infinite,
+      slfx-pillar-lean-a 13s ease-in-out calc(var(--slfx-pillar-phase, 0) * -13s) infinite,
+      slfx-pillar-width 23s ease-in-out calc(var(--slfx-pillar-phase, 0) * -23s) infinite,
+      slfx-pillar-rise 9s linear calc(var(--slfx-pillar-phase, 0) * -9s) infinite;
   }
   [data-sl-fx="on"] .sl-fx-aurora__glow[data-sl-fx-seated][data-sl-fx-pillars]:has(+ .sl-fx-aurora[data-sl-fx-live="on"])::after {
     animation:
-      slfx-pillar-sway-b 53s ease-in-out calc(-9s - var(--slfx-pillar-phase, 0) * 53s) infinite,
-      slfx-pillar-lean-b 31s ease-in-out calc(-5s - var(--slfx-pillar-phase, 0) * 31s) infinite,
-      slfx-pillar-width 37s ease-in-out calc(-13s - var(--slfx-pillar-phase, 0) * 37s) infinite,
-      slfx-pillar-rise 22s linear calc(-8s - var(--slfx-pillar-phase, 0) * 22s) infinite;
+      slfx-pillar-sway-b 29s ease-in-out calc(-9s - var(--slfx-pillar-phase, 0) * 29s) infinite,
+      slfx-pillar-lean-b 17s ease-in-out calc(-5s - var(--slfx-pillar-phase, 0) * 17s) infinite,
+      slfx-pillar-width 31s ease-in-out calc(-13s - var(--slfx-pillar-phase, 0) * 31s) infinite,
+      slfx-pillar-rise 11s linear calc(-7s - var(--slfx-pillar-phase, 0) * 11s) infinite;
   }
   @keyframes slfx-beam-drift { from { --slfx-beam-dy: -60%; } to { --slfx-beam-dy: 60%; } }
   [data-sl-fx="on"] .sl-fx-aurora__glow[data-sl-fx-seated][data-sl-fx-beam]:has(+ .sl-fx-aurora[data-sl-fx-live="on"])::before {
@@ -2861,6 +2895,43 @@
 /* The layer's stacking context: a negative z-index needs a host that is its
    own, or the fill would drop behind the host's background and the page's.
    Zero weight, so a product's own position or isolation wins. */
+/* ══ SOLARIS OPTICS (0.47) ═══════════════════════════════════════════════════
+   1. Primary key optical top sheen + soft coloured cast when effects.css is
+      loaded (disabled on built glass panes, high contrast, forced colours, and
+      data-sl-fx="off"). Composes via --_sl-depth so the focus halo stays intact.
+   2. Pointer-tracked overhead spotlight on bezel cards (.sl-card--bezel) and
+      opt-in .sl-fx-spotlight surfaces. effects.js writes --slfx-mx / --slfx-my
+      on pointermove; without mount() the light rests cleanly at top-centre. */
+:root:not([data-sl-theme="high-contrast"]) .sl-btn--primary:not(.sl-glass):not(:is([data-sl-fx="off"], [data-sl-fx="off"] *)) {
+  --_sl-depth:
+    inset 0 1px 0 color-mix(in srgb, white calc(var(--slc-glow, 0.85) * 38%), transparent),
+    0 8px 20px -8px color-mix(in srgb, var(--_sl-fill, var(--slc-accent)) calc(var(--slc-glow, 0.85) * 65%), transparent);
+  box-shadow: var(--_sl-depth);
+}
+:root:not([data-sl-theme="high-contrast"]) .sl-btn--primary:not(.sl-glass):not(:is([data-sl-fx="off"], [data-sl-fx="off"] *)):focus-visible {
+  box-shadow: var(--_sl-depth), var(--_sl-halo, 0 0 transparent);
+}
+:root:not([data-sl-theme="high-contrast"]) :is(.sl-card--bezel, .sl-fx-spotlight):not(:is([data-sl-fx="off"], [data-sl-fx="off"] *)) {
+  background-image: radial-gradient(
+    240px circle at var(--slfx-mx, 50%) var(--slfx-my, 0%),
+    color-mix(in oklab, var(--slc-accent) calc(var(--slc-glow, 0.85) * 14%), transparent),
+    transparent 72%
+  );
+}
+@media (color-gamut: p3) {
+  :root:not([data-sl-theme="high-contrast"]) :is(.sl-card--bezel, .sl-fx-spotlight):not(:is([data-sl-fx="off"], [data-sl-fx="off"] *)) {
+    background-image: radial-gradient(
+      260px circle at var(--slfx-mx, 50%) var(--slfx-my, 0%),
+      color-mix(in oklch, oklch(from var(--slc-accent) l calc(c * 1.15) h) calc(var(--slc-glow, 0.85) * 16%), transparent),
+      transparent 72%
+    );
+  }
+}
+@media (forced-colors: active) {
+  .sl-btn--primary:not(.sl-glass) { --_sl-depth: 0 0 transparent; box-shadow: none; }
+  :is(.sl-card--bezel, .sl-fx-spotlight) { background-image: none; }
+}
+
 :where(:root[data-sl-fx="on"]) :where(.sl-btn, .sl-icon-btn) {
   position: relative;
   isolation: isolate;

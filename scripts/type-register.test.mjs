@@ -108,17 +108,24 @@ test("uppercase is the micro register's alone (the lockup is lowercase pixel sin
   }
 });
 
-test("the pixel accent: stat value, lockup and .sl-px use --sl-font-pixel, untracked, one weight, never uppercase", () => {
-  for (const sel of [".sl-stat__value", ".sl-lockup", ".sl-px"]) {
+test("Solaris display register (0.47): stat value & lockup use Geist Mono, .sl-display-accent / .sl-px use Geist 600, never uppercase", () => {
+  const stat = decls(".sl-stat__value");
+  assert.match(prop(stat, "font-family") ?? "", /^var\(--sl-font-mono,/, ".sl-stat__value");
+  assert.equal(prop(stat, "font-variant-numeric"), "tabular-nums", ".sl-stat__value");
+  assert.notEqual(prop(stat, "text-transform"), "uppercase", ".sl-stat__value");
+
+  const lockup = decls(".sl-lockup");
+  assert.match(prop(lockup, "font-family") ?? "", /^var\(--sl-font-mono,/, ".sl-lockup");
+  assert.equal(prop(lockup, "font-weight"), "500", ".sl-lockup");
+  assert.notEqual(prop(lockup, "text-transform"), "uppercase", ".sl-lockup");
+  assert.match(prop(decls(".sl-lockup__sep"), "color") ?? "", /accent/);
+
+  for (const sel of [".sl-display-accent", ".sl-px"]) {
     const b = decls(sel);
-    assert.match(prop(b, "font-family") ?? "", /^var\(--sl-font-pixel,/, sel);
-    assert.equal(prop(b, "font-weight"), "400", sel);
-    assert.equal(em(prop(b, "letter-spacing")), 0, sel);
+    assert.match(prop(b, "font-family") ?? "", /^var\(--sl-font-display,/, sel);
+    assert.equal(prop(b, "font-weight"), "600", sel);
     assert.notEqual(prop(b, "text-transform"), "uppercase", sel);
   }
-  assert.match(prop(decls(".sl-stat__value"), "font-size") ?? "", /^var\(--sl-text-px-4,/);
-  assert.match(prop(decls(".sl-lockup"), "font-size") ?? "", /^var\(--sl-text-px-1,/);
-  assert.match(prop(decls(".sl-lockup__sep"), "color") ?? "", /accent/);
 });
 
 test(".sl-chip is a control set in the mono (0.36, Lumen): sentence case, untracked", () => {

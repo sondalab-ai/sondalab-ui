@@ -71,7 +71,7 @@ Build every surface on `@sondalab/ui-kit`, the CSS kit that ships these tokens a
 | `skeleton` | primitive | `.sl-skeleton` | A placeholder block while content loads. |
 | `agent-is-working` | primitive | `.sl-thinking`, `.sl-thinking__matrix`, `.sl-thinking__cell` | The quiet states of an agent at work: the thinking matrix while it is busy, blocks that replace a skeleton, and an image that loads through a mosaic, from `motion.js`. |
 | `level` | primitive | `.sl-level`, `.sl-level__cell` | A pixel level meter: the meter shows a live input level, a state, in the accent; inside an icon button it replaces the glyph while the button is pressed, driven by `mountLevel()` from `motion.js`. |
-| `stat` | primitive | `.sl-stat`, `.sl-stat__value`, `.sl-stat__label` | A figure with its micro label; the value is set in the pixel face. |
+| `stat` | primitive | `.sl-stat`, `.sl-stat__value`, `.sl-stat__label` | A figure with its micro label; the value is set in Geist Mono (`tabular-nums`). |
 | `nav` | primitive | `.sl-nav`, `.sl-nav__group`, `.sl-nav__item`, `.sl-nav__count` | A sidebar navigation of grouped items with counts; the current item is a tile with the seam. |
 | `list` | primitive | `.sl-list`, `.sl-list__row`, `.sl-list__meta`, `.sl-list--dense` | Rows of items with meta; the selected row is a tile with the seam, and `--dense` tightens the rows. |
 | `disclosure` | primitive | `.sl-disclosure` | A details and summary block that opens and closes. |
@@ -86,14 +86,15 @@ Build every surface on `@sondalab/ui-kit`, the CSS kit that ships these tokens a
 | `term-block` | workbench | `.sl-term-block`, `.sl-term-block__head`, `.sl-term-block__cmd`, `.sl-term-block__prompt`, `.sl-term-block__meta`, `.sl-term-block__exit`, `.sl-term-block__out` | Workbench: one command and its output as a small island, with its exit status. |
 | `term-output` | workbench | `.sl-term-block__ok`, `.sl-term-block__warn`, `.sl-term-block__err`, `.sl-term-block__dim`, `.sl-term-block__accent`, `.sl-term-block__inverse`, `.sl-term-block__sel`, `.sl-term-block__spin`, `.sl-term-block--screen` | Workbench: the terminal role spans inside a terminal block's output, and its full-screen mode. |
 | `wordmark` | signature | `.sl-wordmark`, `.sl-wordmark__dot` | The `sondalab.` wordmark in the brand face, its period in the accent. |
-| `lockup` | signature | `.sl-lockup`, `.sl-lockup__sep`, `.sl-lockup__dot` | The compact `sonda/lab` lockup in the pixel face. |
-| `pixel-word` | signature | `.sl-px` | One emphasised word in a heading, set in the pixel face. |
+| `lockup` | signature | `.sl-lockup`, `.sl-lockup__sep`, `.sl-lockup__dot` | The compact `sonda/lab` lockup in Geist Mono 500. |
+| `pixel-word` | signature | `.sl-display-accent`, `.sl-px` | One emphasised word in a display heading (`.sl-display-accent` / `.sl-px`), set in Geist 600 with an optical `accent → depth` gradient. |
+| `stage` | signature | `.sl-stage` | Opt-in Solaris atmospheric stage container (`.sl-stage`): overhead product-tinted bloom with Display P3 uplift and zero Backdrop Root. |
 | `monogram` | signature | `.sl-monogram` | The `s.` monogram on a square avatar tile. |
 | `figure` | primitive | `.sl-figure`, `.sl-figure__media`, `.sl-figure__caption` | An image or media block with a caption. |
 | `avatar` | primitive | `.sl-avatar`, `.sl-avatar--sm`, `.sl-avatar--lg` | The picture of a person or an agent, in three sizes. |
 | `compositions` | effect | — | Page compositions shipped in `compositions.css`, with no class listed in the catalog. |
 | `signal` | primitive | `.sl-signal`, `.sl-signal--muted` | A decorative dithered signal strip, drawn by `mountSignals()`. |
-| `art` | signature | `.sl-eyebrow--mark`, `.sl-eyebrow--mark-square`, `.sl-eyebrow--mark-tri`, `.sl-eyebrow--mark-circle`, `.sl-eyebrow--mark-half`, `.sl-eyebrow--mark-stair`, `.sl-rule--shapes`, `.sl-rule--weave`, `.sl-art-corner`, `.sl-art-field`, `.sl-art-field--grid`, `.sl-art-field--albers`, `.sl-art-field--stripes`, `.sl-art-field--fade-start`, `.sl-art-field--fade-end`, `.sl-art-field--fade-down`, `.sl-empty--void`, `.sl-empty--shapes`, `.sl-art-poster`, `.sl-art-poster--overprint`, `.sl-art-poster--hills`, `.sl-art-poster--orbit`, `.sl-art-horizon`, `.sl-art-horizon--dawn` | Opt-in static art on the pixel cell: eyebrow marks, rule strips, a card corner, fields, empty-state pieces, posters and horizons. |
+| `art` | signature | `.sl-eyebrow--mark`, `.sl-eyebrow--mark-square`, `.sl-eyebrow--mark-tri`, `.sl-eyebrow--mark-circle`, `.sl-eyebrow--mark-half`, `.sl-eyebrow--mark-stair`, `.sl-rule--shapes`, `.sl-rule--weave`, `.sl-art-corner`, `.sl-art-field`, `.sl-art-field--grid`, `.sl-art-field--albers`, `.sl-art-field--stripes`, `.sl-art-field--fade-start`, `.sl-art-field--fade-end`, `.sl-art-field--fade-down`, `.sl-empty--void`, `.sl-empty--shapes`, `.sl-art-poster`, `.sl-art-poster--overprint`, `.sl-art-poster--hills`, `.sl-art-poster--orbit`, `.sl-art-horizon`, `.sl-art-horizon--dawn`, `.sl-art-wash`, `.sl-art-wash--canopy`, `.sl-art-wash--tide`, `.sl-art-wash--mist`, `.sl-art-wash--subtle`, `.sl-art-wash--vivid` | Opt-in static art on the pixel cell: eyebrow marks, rule strips, a card corner, fields, empty-state pieces, posters and horizons. |
 
 ### Markup
 
@@ -704,7 +705,15 @@ Press <kbd class="sl-kbd">⌘</kbd><kbd class="sl-kbd">K</kbd>, then run <code c
 #### `pixel-word`
 
 ```html
-<h2>Measured, not <span class="sl-px">guessed</span></h2>
+<h2>Measured, not <span class="sl-display-accent">guessed</span></h2>
+```
+
+#### `stage`
+
+```html
+<body class="sl-stage">
+  <main class="sl-wrap">…</main>
+</body>
 ```
 
 #### `monogram`
@@ -757,6 +766,8 @@ Press <kbd class="sl-kbd">⌘</kbd><kbd class="sl-kbd">K</kbd>, then run <code c
   <div class="sl-art-poster sl-art-poster--hills" data-sl-art-seed="7" aria-hidden="true"></div>
 </header>
 <section class="sl-art-horizon" style="padding-bottom: 12.5rem"> <h2>…</h2> <p>…</p> </section>
+<article class="sl-card sl-art-wash sl-art-wash--bloom" data-sl-art-seed="7"> … </article>
+<section class="sl-art-wash sl-art-wash--tide sl-art-wash--subtle" data-sl-art-seed="12"> … </section>
 ```
 
 ## 2. Brand and voice
@@ -817,10 +828,10 @@ One accent per product, from `agent/accent-registry.json`; the default's comes f
 | --- | --- | --- | --- |
 | `default` | `#FF9F1C` | `#F5A83C` | depth `#14606C` / `#35A0B4` |
 | `daos` | `#FF9F1C` | `#F5A83C` | inherits `default` |
-| `spexr` | `#5b6cff` | `#8b96ff` | labelled fill `#4c58e9` / `#4c58e9` |
-| `introspect` | `#0e9c84` | `#2ee6c0` | — |
-| `roboemot` | `#f726b4` | `#ff48c4` | — |
-| `local-agents` | `#1d63d8` | `#58a6ff` | — |
+| `spexr` | `#5b6cff` | `#8b96ff` | depth `#0E8F7B` / `#2EE6C0`; labelled fill `#4c58e9` / `#4c58e9` |
+| `introspect` | `#0e9c84` | `#2ee6c0` | depth `#1D63D8` / `#58A6FF` |
+| `roboemot` | `#f726b4` | `#ff48c4` | depth `#0284C7` / `#38BDF8` |
+| `local-agents` | `#1d63d8` | `#58a6ff` | depth `#7A35E0` / `#C084FC` |
 
 `spexr`'s labelled fill is `#4c58e9` on both themes: its filled controls (the primary, a checked check, radio or switch, a count badge) take it instead of the accent so their white label reads, and links, tags and the focus ring stay on the accent.
 
@@ -830,11 +841,11 @@ Five font roles with a fixed pairing. The kit ships the faces in `fonts.css`.
 
 | Role | Stack | Use |
 | --- | --- | --- |
-| `--sl-font-display` | `"Geist", system-ui, -apple-system, "Segoe UI", sans-serif` | Headings and the oversized anchor, semibold with negative tracking. |
+| `--sl-font-display` | `"Geist", system-ui, -apple-system, "Segoe UI", sans-serif` | Headings, oversized anchors, and `.sl-display-accent` optical words, semibold with negative tracking. |
 | `--sl-font-sans` | `"Geist", system-ui, -apple-system, "Segoe UI", sans-serif` | Body, controls and the labels read with a control. |
-| `--sl-font-mono` | `"Geist Mono", ui-monospace, "SF Mono", Menlo, monospace` | Identifiers, figures, tags, chips, counts, meta and micro labels. |
+| `--sl-font-mono` | `"Geist Mono", ui-monospace, "SF Mono", Menlo, monospace` | Identifiers, tabular display numerals, compact lockup, tags, chips, counts, meta and micro labels. |
 | `--sl-font-brand` | `"Fraunces", Georgia, serif` | The wordmark and the monogram, nothing else. |
-| `--sl-font-pixel` | `"Geist Pixel Square", "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace` | The display accent: a section index, a card's folio, a step number, a stat's value, the compact lockup and one emphasised word in a heading, at the `--sl-text-px-*` sizes only. |
+| `--sl-font-pixel` | `"Geist Pixel Square", "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace` | Deprecated (0.47 Solaris): kept in tokens.css for backward compatibility only; new UI uses Geist Mono (`tabular-nums`) and Geist 600. |
 
 Type scale:
 
@@ -863,11 +874,11 @@ Line heights:
 | `--sl-line-relaxed` | `1.6` |
 | `--sl-line-loose` | `1.7` |
 
-- **Five roles, fixed pairing.** UI text is `--sl-font-sans`, headings `--sl-font-display`, identifiers and figures `--sl-font-mono`, the wordmark `--sl-font-brand`, the display accent `--sl-font-pixel`. There is no serif anywhere in the UI; a heading or numeral in the brand face is a defect. Why: the pairing is a family signal.
+- **Four active roles, fixed pairing (Solaris, 0.47).** UI text is `--sl-font-sans`, headings and optical accent words `--sl-font-display`, identifiers, tabular display numerals and the compact lockup `--sl-font-mono`, and the wordmark/monogram `--sl-font-brand` (`--sl-font-pixel` is deprecated for backward compatibility). There is no serif anywhere in the UI; a heading or numeral in the brand face is a defect. Why: the pairing is a family signal.
 - **Micro labels are mono, uppercase, lightly tracked, and only micro labels.** Eyebrows, section indices, stat labels and captions take `--sl-font-mono` at `--sl-text-micro`, uppercase, in the muted ink; uppercase anywhere else is a defect. Why: a micro label names a region, never an action.
 - **Headings** take `--sl-font-display`, semibold, `--sl-line-tight`, balanced, with negative tracking that tightens as the size grows. Why: tight display type carries the editorial look.
 - **Oversized display is structure, used sparingly:** at most one fluid anchor per screen, set solid. Why: an anchor only anchors when it is alone.
-- **The pixel face marks six display roles, only at whole cells.** A section index, a card's folio, a step number, a stat's value, the compact lockup and one emphasised word in a heading take `--sl-font-pixel`, at `--sl-text-px-1` to `--sl-text-px-4` only, untracked, never uppercase; body and UI text stay in Geist, code in Geist Mono, and a figure that changes in place keeps `--sl-font-mono`. The rule is about role, not size: a micro section index is a micro label and stays mono. Why: any other size smears its pixel cells, and the face is proportional with no tabular figures.
+- **Display numerals and emphasised words (Solaris, 0.47):** stat values (`.sl-stat__value`) and display numerals use `--sl-font-mono` with `tabular-nums`; one emphasised word in a heading (`.sl-display-accent`) uses `--sl-font-display` 600 with an optical `accent → depth` gradient. Why: tabular figures stay aligned during live updates, and Geist 600 stays crisp at every size.
 - **Body measure.** Running text is capped by `--sl-measure: 63ch`, a local convention rather than a token, and never runs full-bleed. Why: long lines are hard to read.
 
 ## 5. Spacing, radii, control height and screen layout
@@ -923,7 +934,8 @@ The well's cast, `--sl-shadow-inset`: light `inset 0 1px 2px rgba(0,0,0,0.06)`; 
 
 These recurring parts carry the family look. A surface need not use all of them, but any it uses matches.
 
-- **Wordmark** — the brand is typographic, with no pictorial mark: `sondalab.` in `--sl-font-brand` with the trailing period in the accent. The compact lockup is `sonda/lab`, lowercase, in `--sl-font-pixel` at `--sl-text-px-1`, untracked, with the `/` in the accent ink (`.sl-lockup`). Why: the brand face is the wordmark's and the monogram's alone, so a wordmark in the display role is a defect.
+- **Wordmark** — the brand is typographic, with no pictorial mark: `sondalab.` in `--sl-font-brand` with the trailing period in the accent. The compact lockup is `sonda/lab`, lowercase, in `--sl-font-mono` 500 at `--sl-text-xs` with the `/` in the accent ink (`.sl-lockup`). Why: the brand face is the wordmark's and the monogram's alone, so a wordmark in the display role is a defect.
+- **Atmospheric stage** — opt-in `.sl-stage` on the page or app shell paints a soft overhead product-tinted bloom (`--slc-accent` + `--slc-accent-depth`, with Display P3 uplift on wide-gamut screens) directly as a background layer with no `isolation: isolate`, so child glass lenses stay clear. Off in high contrast, forced colours, and `[data-sl-fx="off"]`.
 - **Product mark** — a product's name in a header or title bar is set in the display face (`--sl-font-display`) at weight 700 with an accent dot after it: `.sl-titlebar__mark` with `.sl-titlebar__dot` in a workbench's title bar, and its page-header form `.sl-header__mark` with `.sl-header__dot` in a sticky page header (`.sl-header`), the same declarations; the `sondalab.` wordmark in the brand face (`--sl-font-brand`) stays the brand alone. Why: the product's name is UI type, and the brand face belongs to the brand.
 - **Eyebrow** — the micro label above a heading: `--sl-font-mono`, uppercase, `--sl-text-micro`, medium weight, lightly tracked, in the muted ink. Why: it is the strongest family signal, and it names structure only.
 - **Tag** — an inline mono mark at `--sl-radius-sm`, in sentence case: a 1px border in a soft accent tint, a small dot before the label, accent text. Why: mono because it carries an identifier, sentence case because it is read, not shouted.

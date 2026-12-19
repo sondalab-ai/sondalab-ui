@@ -123,6 +123,7 @@ function main() {
     // fixed for every product; fg, comment and null are ladder rungs.
     const code = own ? mergeAuthored(split.code, neutrals.code[id], CODE_SLOTS, `code.${id}`) : neutrals.code[id];
     const entries = [
+      ["color-scheme", id === "light" ? "light" : "dark"],
       ...Object.entries(theme).map(([k, v]) => [`--sl-${k}`, v]),
       ...Object.entries(accent).flatMap(([k, v]) => accentDecls(`--sl-accent-${k}`, v)),
       // A theme whose accent is a fill (it caps the text lightness) focuses in

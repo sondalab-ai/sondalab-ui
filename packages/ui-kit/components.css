@@ -67,6 +67,9 @@
      colour in gamut. */
   /* accent */
   --slc-accent:        var(--sl-accent-default, #9A5300);
+  /* companion depth hue (Solaris, 0.47): emitted per product into products.css
+     from agent/accent-registry.json; falls back to the accent where unset. */
+  --slc-accent-depth:  var(--sl-accent-depth, var(--slc-accent));
   /* Steps derive from --slc-accent so a bare --sl-accent-default override
      (or a Tier-B product that maps only --slc-accent) re-derives the whole
      family — no amber leak. The theme layer still wins when it sets the step.
@@ -244,12 +247,9 @@
      accent as a thin line. */
   --slc-seam:   var(--slc-accent-text);
   /* How strongly an accent glow shows: a number, not a colour, because it
-     cannot be read off the ground. 0.5 here and on dark, 0.35 on the light
-     theme, 0 on high contrast and under forced colours (blocks at the end).
-     A checked control's glow spends it (0.32), and so do the lit pane and
-     the toast's tick (0.33); the focus halo only asks whether it is 0, and
-     keeps its ~22% on paper and ink alike (owner's ruling). */
-  --slc-glow:   0.5;
+     cannot be read off the ground. Solaris (0.47): 0.85 here and on dark,
+     0.55 on the light theme, 0 on high contrast and under forced colours. */
+  --slc-glow:   0.85;
   --slc-depth-tile:   inset 0 1px 0 var(--slc-lit), 0 0 0 1px var(--slc-border), var(--slc-shadow-sm);
   /* A tile that does not leave its row: an active tab, a current activity
      button. Lit and ringed, no cast. */
@@ -1735,15 +1735,30 @@ textarea.sl-field__input { resize: vertical; min-height: 4.5rem; line-height: va
     opacity var(--sl-motion-mid, 220ms) var(--sl-motion-enter, var(--sl-motion-ease, ease)),
     translate var(--sl-motion-mid, 220ms) var(--sl-motion-enter, var(--sl-motion-ease, ease));
 }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root:not([data-sl-theme="high-contrast"]) .sl-toast {
+    background-color: color-mix(in srgb, var(--slc-raised) 92%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .sl-toast {
+    background-color: var(--slc-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 @starting-style { .sl-toast { opacity: 0; translate: 0 6px; } }
 .sl-toast::before {
   content: "";
   position: absolute;
   inset-block-start: 0;
-  inset-inline: var(--sl-space-4, 1rem) 50%;
-  height: 1px;
+  inset-inline: var(--sl-space-4, 1rem) 42%;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
   background-image: linear-gradient(var(--_sl-seam-dir, 90deg), var(--_sl-tone), transparent);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--_sl-tone) calc(50% * min(1, var(--slc-glow) * 1000)), transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--_sl-tone) calc(62% * min(1, var(--slc-glow) * 1000)), transparent);
   pointer-events: none;
 }
 :where(.sl-toast):dir(rtl) { --_sl-seam-dir: 270deg; }
@@ -1895,6 +1910,7 @@ textarea.sl-field__input { resize: vertical; min-height: 4.5rem; line-height: va
 }
 .sl-tabs__tab[aria-selected="true"] .sl-tabs__dot { background: var(--slc-accent-text); }
 .sl-tabs__close {
+  position: relative;
   appearance: none;
   flex: none;
   display: inline-grid;
@@ -1912,6 +1928,13 @@ textarea.sl-field__input { resize: vertical; min-height: 4.5rem; line-height: va
   transition:
     color var(--sl-motion-fast, 120ms) var(--sl-motion-ease, ease),
     background-color var(--sl-motion-fast, 120ms) var(--sl-motion-ease, ease);
+}
+/* WCAG 2.2 Target Size (2.5.8): expands the 16px visual glyph to a 24x24px
+   pointer hit target without altering the tab strip's visual geometry. */
+.sl-tabs__close::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
 }
 .sl-tabs__close:hover { color: var(--slc-text); background-color: color-mix(in srgb, var(--slc-text) 10%, transparent); }
 /* The wrapper pattern: the item is the tile, the tab inside it paints none. */
@@ -1989,12 +2012,16 @@ textarea.sl-field__input { resize: vertical; min-height: 4.5rem; line-height: va
   max-width: var(--sl-measure);
 }
 
+/* WCAG 2.2 Focus Not Obscured (2.4.11): keep keyboard-focused elements clear
+   of a sticky .sl-header when scrolling into view. */
+:root:has(.sl-header) { scroll-padding-top: var(--sl-header-height, 4rem); }
 .sl-header {
   position: sticky;
   top: 0;
   z-index: var(--sl-z-overlay, 50);
-  background: color-mix(in srgb, var(--slc-canvas) 84%, transparent);
-  backdrop-filter: saturate(140%) blur(10px);
+  background: color-mix(in srgb, var(--slc-canvas) 82%, transparent);
+  -webkit-backdrop-filter: saturate(165%) blur(16px);
+  backdrop-filter: saturate(165%) blur(16px);
   border-bottom: 1px solid var(--slc-border-subtle);
 }
 /* The product's mark in a page header: the page-header form of the title
@@ -2408,6 +2435,27 @@ textarea.sl-field__input { resize: vertical; min-height: 4.5rem; line-height: va
   image-rendering: pixelated;
   pointer-events: none;
 }
+/* Mixed-media watercolor blend (0.47): when mountArt() runs, ::after paints
+   the scene-choreographed smooth organic watercolor + crisp risograph print
+   (--_sl-art-poster-blend) topped with a 1:1 subtle monochrome paper-noise
+   tile (--_sl-art-wash-grain). Without JS both are none and ::before shows. */
+.sl-art-poster::after {
+  --_sl-art-u: max(1px, round(down, 100cqi / 126, 1px));
+  content: "";
+  position: absolute;
+  top: round(down, (100% - 78 * var(--_sl-art-u)) / 2, 1px);
+  left: round(down, (100% - 126 * var(--_sl-art-u)) / 2, 1px);
+  width: calc(126 * var(--_sl-art-u));
+  height: calc(78 * var(--_sl-art-u));
+  border-radius: var(--sl-radius-md, 8px);
+  background-image:
+    var(--_sl-art-wash-grain, none),
+    var(--_sl-art-poster-blend, none);
+  background-size: 128px 128px, 100% 100%;
+  background-position: 0 0, 0 0;
+  background-repeat: repeat, no-repeat;
+  pointer-events: none;
+}
 /* The bare poster is the dawn. The variants: --overprint (three inks that
    cross), --hills (rolling hills and two plants), --orbit (a ringed planet). */
 .sl-art-poster--overprint::before { --_sl-art-poster: var(--sl-art-poster-overprint); }
@@ -2456,6 +2504,60 @@ textarea.sl-field__input { resize: vertical; min-height: 4.5rem; line-height: va
    ranges; it has no ink, so its mask holds nothing. */
 .sl-art-horizon--dawn::before { --_sl-art-horizon-bg: var(--sl-art-horizon-dawn) round(down, 50%, 16px) 100% / 960px 200px no-repeat, var(--sl-art-horizon-dawn-strip) 0 100% / 16px 200px repeat-x; }
 .sl-art-horizon--dawn::after { --_sl-art-horizon-ink: linear-gradient(transparent 0 0); }
+
+/* Watercolor wash (0.47): organic, grainy cold-press washes for cards, bezel
+   stages and section backgrounds. Static, pointer-events: none, decorative.
+   No isolation: isolate on the host, so frosted glass lenses inside a washed
+   section still refract the page and the wash behind them.
+   Without JavaScript a subtle two-tone gradient fallback reads --slc-accent
+   and --slc-accent-depth; with mountArt() (art.js) --_sl-art-wash paints the
+   procedural cold-press pigment wash with drying tide-lines and paper tooth,
+   synced to the active product tokens or to a curated artist palette
+   (--solaris, --botanical, --mineral). Four compositions: --bloom (default),
+   --canopy (top), --tide (bottom), --mist (ambient). Intensity modifiers:
+   --subtle, --vivid (or --sl-art-wash-opacity). High contrast and forced
+   colours remove the wash cleanly. */
+:where(.sl-art-wash) { position: relative; }
+:where(.sl-art-wash > *) { position: relative; z-index: 1; }
+.sl-art-wash::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--sl-art-wash-opacity, 0.90);
+  background-image:
+    var(--_sl-art-wash-grain, linear-gradient(transparent 0 0)),
+    var(
+      --_sl-art-wash,
+      var(
+        --_sl-art-wash-fallback,
+        radial-gradient(64% 72% at 14% 16%, color-mix(in srgb, var(--slc-accent) 22%, transparent), transparent 68%),
+        radial-gradient(62% 70% at 86% 84%, color-mix(in srgb, var(--slc-accent-depth) 20%, transparent), transparent 68%)
+      )
+    );
+  background-size: 128px 128px, cover, cover;
+  background-position: 0 0, center, center;
+  background-repeat: repeat, no-repeat, no-repeat;
+}
+.sl-art-wash--canopy::before {
+  --_sl-art-wash-fallback:
+    radial-gradient(70% 54% at 24% 4%, color-mix(in srgb, var(--slc-accent) 22%, transparent), transparent 68%),
+    radial-gradient(68% 52% at 78% 6%, color-mix(in srgb, var(--slc-accent-depth) 20%, transparent), transparent 68%);
+}
+.sl-art-wash--tide::before {
+  --_sl-art-wash-fallback:
+    radial-gradient(72% 46% at 28% 92%, color-mix(in srgb, var(--slc-accent-depth) 22%, transparent), transparent 68%),
+    radial-gradient(70% 44% at 74% 94%, color-mix(in srgb, var(--slc-accent) 20%, transparent), transparent 68%);
+}
+.sl-art-wash--mist::before {
+  --_sl-art-wash-fallback:
+    radial-gradient(74% 74% at 22% 34%, color-mix(in srgb, var(--slc-accent) 16%, transparent), transparent 72%),
+    radial-gradient(76% 74% at 78% 64%, color-mix(in srgb, var(--slc-accent-depth) 16%, transparent), transparent 72%);
+}
+.sl-art-wash--subtle::before { --sl-art-wash-opacity: 0.56; }
+.sl-art-wash--vivid::before  { --sl-art-wash-opacity: 1; }
 
 /* ══ NAVIGATION & STATE ══════════════════════════════════════════════════════ */
 
@@ -2830,16 +2932,16 @@ a.sl-breadcrumb__item:hover { color: var(--slc-accent-text); }
   flex-direction: column;
   gap: var(--sl-space-1, 0.25rem);
 }
-/* Geist Pixel Square at a whole-cell size (L1, owner 2026-10-26). The face is
-   proportional and has no tnum, so a figure that changes in place should keep
-   Geist Mono: set font-family on it to var(--sl-font-mono). The role's chain
-   falls back to Geist Mono while the face loads. */
+/* Display-scale numeral (Solaris, 0.47): Geist Mono with tabular figures so
+   metrics stay razor-sharp and aligned across live updates. Replaces Geist
+   Pixel Square (--sl-font-pixel remains deprecated in tokens.css for compat). */
 .sl-stat__value {
-  font-family: var(--sl-font-pixel, var(--sl-font-mono, ui-monospace, monospace));
-  font-size: var(--sl-text-px-4, 50px);
-  font-weight: 400;
+  font-family: var(--sl-font-mono, ui-monospace, monospace);
+  font-size: clamp(2rem, 1.5rem + 1.5vw, 2.75rem);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   line-height: var(--sl-line-tight, 1.2);
-  letter-spacing: 0;
+  letter-spacing: -0.045em;
   color: var(--slc-text);
 }
 .sl-stat__label {
@@ -2888,28 +2990,44 @@ a.sl-breadcrumb__item:hover { color: var(--slc-accent-text); }
 .sl-wordmark__dot { color: oklch(from var(--slc-accent) min(l, var(--slc-edge-accent-lmax, 1)) c h); }
 
 .sl-lockup {
-  font-family: var(--sl-font-pixel, var(--sl-font-mono, ui-monospace, monospace));
-  font-size: var(--sl-text-px-1, 12.5px);
-  font-weight: 400;
-  letter-spacing: 0;
+  font-family: var(--sl-font-mono, ui-monospace, monospace);
+  font-size: var(--sl-text-xs, 0.75rem);
+  font-weight: 500;
+  letter-spacing: 0.02em;
   color: var(--slc-text);
 }
-/* The "/" is a child b or .sl-lockup__sep, in the accent ink; the b is not
-   bold, the face has one weight. */
+/* The "/" is a child b or .sl-lockup__sep, in the accent ink. */
 .sl-lockup b,
 .sl-lockup__sep {
-  font-weight: 400;
+  font-weight: 500;
   color: var(--slc-accent-text);
 }
 .sl-lockup__dot { color: var(--slc-accent-text); }
 
-/* One display word in the pixel face, inside running text or a heading: it
-   inherits the size, so set it on a whole cell (--sl-text-px-*) to keep the
-   cells crisp. Accent ink; never a paragraph. */
+/* One emphasised display word (Solaris, 0.47): Geist Display 600 with an
+   optical accent -> depth gradient. .sl-px is kept as an alias for consumers
+   migrating off Geist Pixel Square. High contrast falls back to solid ink. */
+.sl-display-accent,
 .sl-px {
-  font-family: var(--sl-font-pixel, var(--sl-font-mono, ui-monospace, monospace));
-  font-weight: 400;
-  letter-spacing: 0;
+  font-family: var(--sl-font-display, system-ui, sans-serif);
+  font-weight: 600;
+  font-style: normal;
+  color: var(--slc-accent-text);
+  background-image: linear-gradient(
+    105deg,
+    var(--slc-accent-text) 0%,
+    color-mix(in oklab, var(--slc-accent-text) 52%, var(--slc-accent-depth)) 58%,
+    var(--slc-accent-depth) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+:root[data-sl-theme="high-contrast"] :is(.sl-display-accent, .sl-px) {
+  background-image: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: currentColor;
   color: var(--slc-accent-text);
 }
 
@@ -3420,8 +3538,8 @@ a.sl-breadcrumb__item:hover { color: var(--slc-accent-text); }
    foot since 0.32, so nothing reads it. */
 :root[data-sl-theme="light"] {
   --slc-edge-accent-lmax: 0.59;
-  /* An accent glow on paper reads at less: 0.35 (Lumen's light value). */
-  --slc-glow: 0.35;
+  /* Solaris light-theme glow: balanced for sunlit paper. */
+  --slc-glow: 0.55;
 }
 
 :root[data-sl-theme="high-contrast"] {
@@ -3532,8 +3650,8 @@ a.sl-breadcrumb__item:hover { color: var(--slc-accent-text); }
 /* The art paints nothing here (bauhaus-art spec): its tones are set for the
    page's grounds, and on black they are noise next to drawn edges. The two
    in-flow marks leave no blank box, and a rule gets its hairline back. */
-:root[data-sl-theme="high-contrast"] :is(.sl-rule--shapes, .sl-rule--weave, .sl-art-field, .sl-art-poster, .sl-art-horizon)::before,
-:root[data-sl-theme="high-contrast"] :is(.sl-art-corner, .sl-empty--void, .sl-art-horizon)::after { background: none; }
+:root[data-sl-theme="high-contrast"] :is(.sl-rule--shapes, .sl-rule--weave, .sl-art-field, .sl-art-poster, .sl-art-horizon, .sl-art-wash)::before,
+:root[data-sl-theme="high-contrast"] :is(.sl-art-corner, .sl-empty--void, .sl-art-horizon, .sl-art-poster)::after { background: none; }
 :root[data-sl-theme="high-contrast"] :is(.sl-eyebrow--mark, .sl-empty--shapes)::before { display: none; }
 :root[data-sl-theme="high-contrast"] :is(.sl-rule--shapes, .sl-rule--weave) { border-top-color: var(--slc-border); }
 
@@ -3567,8 +3685,8 @@ a.sl-breadcrumb__item:hover { color: var(--slc-accent-text); }
   .sl-progress { border: 1px solid CanvasText !important; }
   /* The art is decoration, so it goes, as every other ornament does; the
      in-flow marks leave no blank box, and a rule gets its hairline back. */
-  :is(.sl-rule--shapes, .sl-rule--weave, .sl-art-field, .sl-art-poster, .sl-art-horizon)::before,
-  :is(.sl-art-corner, .sl-empty--void, .sl-art-horizon)::after { background: none !important; }
+  :is(.sl-rule--shapes, .sl-rule--weave, .sl-art-field, .sl-art-poster, .sl-art-horizon, .sl-art-wash)::before,
+  :is(.sl-art-corner, .sl-empty--void, .sl-art-horizon, .sl-art-poster)::after { background: none !important; }
   :is(.sl-eyebrow--mark, .sl-empty--shapes)::before { display: none !important; }
   :is(.sl-rule--shapes, .sl-rule--weave) { border-top-color: CanvasText !important; }
   .sl-signal { forced-color-adjust: none; background: CanvasText !important; }
@@ -3672,6 +3790,11 @@ a.sl-breadcrumb__item:hover { color: var(--slc-accent-text); }
       .sl-titlebar__cmd:focus-visible) {
     outline-color: CanvasText !important;
   }
+  .sl-stage { background-image: none; }
+  :is(.sl-display-accent, .sl-px) {
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+  }
 }
 
 /* THE BEZEL CARD (sl-card--bezel). A frame on the surface rung (the plain
@@ -3685,6 +3808,7 @@ a.sl-breadcrumb__item:hover { color: var(--slc-accent-text); }
    is opaque there. Every rule goes through sl-card--bezel or its elements,
    so the plain card is untouched. */
 .sl-card.sl-card--bezel {
+  container-type: inline-size;
   border: 0;
   border-radius: var(--sl-radius-lg, 14px);
   padding: var(--sl-space-2, 0.5rem);
@@ -3692,11 +3816,16 @@ a.sl-breadcrumb__item:hover { color: var(--slc-accent-text); }
     inset 0 1px 0 var(--slc-lit),
     0 0 0 1px var(--slc-border-subtle),
     inset 0 -1px 0 var(--slc-border);
+  transition:
+    box-shadow var(--sl-motion-mid, 220ms) var(--sl-motion-ease, ease);
 }
 .sl-card--bezel > .sl-card__stage {
   margin: 0;
   padding: var(--sl-space-4, 1rem);
-  background: var(--slc-sunken);
+  background-color: var(--slc-sunken);
+  background-image:
+    radial-gradient(ellipse 80% 70% at 18% 0%, color-mix(in oklab, var(--slc-accent) calc(var(--slc-glow) * 14%), transparent), transparent 70%),
+    radial-gradient(ellipse 65% 65% at 88% 100%, color-mix(in oklab, var(--slc-accent-depth) calc(var(--slc-glow) * 14%), transparent), transparent 70%);
   border-radius: var(--sl-radius-sm, 6px);
 }
 .sl-card--bezel > .sl-card__caption {
@@ -3706,8 +3835,50 @@ a.sl-breadcrumb__item:hover { color: var(--slc-accent-text); }
   font-size: var(--sl-text-micro, 0.65625rem);
   color: var(--slc-text-muted);
 }
+@container (max-width: 260px) {
+  .sl-card--bezel > .sl-card__stage { padding: var(--sl-space-3, 0.75rem); }
+}
 [data-sl-theme="high-contrast"] .sl-card.sl-card--bezel {
   box-shadow: 0 0 0 1px var(--slc-border-strong);
+}
+[data-sl-theme="high-contrast"] .sl-card--bezel > .sl-card__stage {
+  background-image: none;
+}
+
+/* SOLARIS ATMOSPHERIC STAGE (.sl-stage, 0.47). Opt-in container (body, app
+   shell, or hero region) that paints a soft overhead product-tinted bloom
+   (accent + depth companion) directly as a background layer. No `isolation:
+   isolate` (which would create a Backdrop Root and blind child glass lenses
+   in Chromium) and no pseudo-element. Automatically off in high-contrast,
+   forced-colors, and [data-sl-fx="off"]. */
+.sl-stage {
+  background-image:
+    radial-gradient(ellipse 85% 48% at 50% -8%, color-mix(in oklab, var(--slc-accent) calc(var(--slc-glow) * 24%), transparent), transparent 72%),
+    radial-gradient(ellipse 55% 42% at 84% 14%, color-mix(in oklab, var(--slc-accent-depth) calc(var(--slc-glow) * 18%), transparent), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 12% 72%, color-mix(in oklab, var(--slc-accent) calc(var(--slc-glow) * 10%), transparent), transparent 72%);
+  background-repeat: no-repeat;
+}
+/* Display P3 wide-gamut uplift (0.47): richer, cleaner Solaris stage blooms
+   and display optical gradients on Apple/OLED displays while sRGB stays exact. */
+@media (color-gamut: p3) {
+  :root:not([data-sl-theme="high-contrast"]) .sl-stage {
+    background-image:
+      radial-gradient(ellipse 85% 48% at 50% -8%, color-mix(in oklch, oklch(from var(--slc-accent) l calc(c * 1.16) h) calc(var(--slc-glow) * 26%), transparent), transparent 72%),
+      radial-gradient(ellipse 55% 42% at 84% 14%, color-mix(in oklch, oklch(from var(--slc-accent-depth) l calc(c * 1.16) h) calc(var(--slc-glow) * 20%), transparent), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 12% 72%, color-mix(in oklch, oklch(from var(--slc-accent) l calc(c * 1.12) h) calc(var(--slc-glow) * 11%), transparent), transparent 72%);
+  }
+  :root:not([data-sl-theme="high-contrast"]) :is(.sl-display-accent, .sl-px) {
+    background-image: linear-gradient(
+      105deg,
+      oklch(from var(--slc-accent-text) l calc(c * 1.16) h) 0%,
+      color-mix(in oklch, oklch(from var(--slc-accent-text) l calc(c * 1.14) h) 52%, oklch(from var(--slc-accent-depth) l calc(c * 1.14) h)) 58%,
+      oklch(from var(--slc-accent-depth) l calc(c * 1.16) h) 100%
+    );
+  }
+}
+:root[data-sl-theme="high-contrast"] .sl-stage,
+:is([data-sl-fx="off"], [data-sl-fx="off"] *).sl-stage {
+  background-image: none;
 }
 
 /* THE THINKING MATRIX (sl-thinking), the agent-is-working family. The host

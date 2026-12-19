@@ -232,7 +232,7 @@ const COMPONENT_PURPOSE = {
   skeleton: "A placeholder block while content loads.",
   "agent-is-working": "The quiet states of an agent at work: the thinking matrix while it is busy, blocks that replace a skeleton, and an image that loads through a mosaic, from `motion.js`.",
   level: "A pixel level meter: the meter shows a live input level, a state, in the accent; inside an icon button it replaces the glyph while the button is pressed, driven by `mountLevel()` from `motion.js`.",
-  stat: "A figure with its micro label; the value is set in the pixel face.",
+  stat: "A figure with its micro label; the value is set in Geist Mono (`tabular-nums`).",
   nav: "A sidebar navigation of grouped items with counts; the current item is a tile with the seam.",
   list: "Rows of items with meta; the selected row is a tile with the seam, and `--dense` tightens the rows.",
   disclosure: "A details and summary block that opens and closes.",
@@ -247,8 +247,9 @@ const COMPONENT_PURPOSE = {
   "term-block": "Workbench: one command and its output as a small island, with its exit status.",
   "term-output": "Workbench: the terminal role spans inside a terminal block's output, and its full-screen mode.",
   wordmark: "The `sondalab.` wordmark in the brand face, its period in the accent.",
-  lockup: "The compact `sonda/lab` lockup in the pixel face.",
-  "pixel-word": "One emphasised word in a heading, set in the pixel face.",
+  lockup: "The compact `sonda/lab` lockup in Geist Mono 500.",
+  "pixel-word": "One emphasised word in a display heading (`.sl-display-accent` / `.sl-px`), set in Geist 600 with an optical `accent → depth` gradient.",
+  stage: "Opt-in Solaris atmospheric stage container (`.sl-stage`): overhead product-tinted bloom with Display P3 uplift and zero Backdrop Root.",
   monogram: "The `s.` monogram on a square avatar tile.",
   figure: "An image or media block with a caption.",
   avatar: "The picture of a person or an agent, in three sizes.",
@@ -514,11 +515,11 @@ function colour(src) {
 // ---- 4. typography ----
 
 const FONT_USE = {
-  display: "Headings and the oversized anchor, semibold with negative tracking.",
+  display: "Headings, oversized anchors, and `.sl-display-accent` optical words, semibold with negative tracking.",
   sans: "Body, controls and the labels read with a control.",
-  mono: "Identifiers, figures, tags, chips, counts, meta and micro labels.",
+  mono: "Identifiers, tabular display numerals, compact lockup, tags, chips, counts, meta and micro labels.",
   brand: "The wordmark and the monogram, nothing else.",
-  pixel: "The display accent: a section index, a card's folio, a step number, a stat's value, the compact lockup and one emphasised word in a heading, at the `--sl-text-px-*` sizes only.",
+  pixel: "Deprecated (0.47 Solaris): kept in tokens.css for backward compatibility only; new UI uses Geist Mono (`tabular-nums`) and Geist 600.",
 };
 
 function typography(src) {
@@ -542,11 +543,11 @@ function typography(src) {
     "",
     ...table(["Token", "Value"], Object.entries(line).map(([k, v]) => [code(`--sl-line-${k}`), code(v)])),
     "",
-    "- **Five roles, fixed pairing.** UI text is `--sl-font-sans`, headings `--sl-font-display`, identifiers and figures `--sl-font-mono`, the wordmark `--sl-font-brand`, the display accent `--sl-font-pixel`. There is no serif anywhere in the UI; a heading or numeral in the brand face is a defect. Why: the pairing is a family signal.",
+    "- **Four active roles, fixed pairing (Solaris, 0.47).** UI text is `--sl-font-sans`, headings and optical accent words `--sl-font-display`, identifiers, tabular display numerals and the compact lockup `--sl-font-mono`, and the wordmark/monogram `--sl-font-brand` (`--sl-font-pixel` is deprecated for backward compatibility). There is no serif anywhere in the UI; a heading or numeral in the brand face is a defect. Why: the pairing is a family signal.",
     "- **Micro labels are mono, uppercase, lightly tracked, and only micro labels.** Eyebrows, section indices, stat labels and captions take `--sl-font-mono` at `--sl-text-micro`, uppercase, in the muted ink; uppercase anywhere else is a defect. Why: a micro label names a region, never an action.",
     "- **Headings** take `--sl-font-display`, semibold, `--sl-line-tight`, balanced, with negative tracking that tightens as the size grows. Why: tight display type carries the editorial look.",
     "- **Oversized display is structure, used sparingly:** at most one fluid anchor per screen, set solid. Why: an anchor only anchors when it is alone.",
-    "- **The pixel face marks six display roles, only at whole cells.** A section index, a card's folio, a step number, a stat's value, the compact lockup and one emphasised word in a heading take `--sl-font-pixel`, at `--sl-text-px-1` to `--sl-text-px-4` only, untracked, never uppercase; body and UI text stay in Geist, code in Geist Mono, and a figure that changes in place keeps `--sl-font-mono`. The rule is about role, not size: a micro section index is a micro label and stays mono. Why: any other size smears its pixel cells, and the face is proportional with no tabular figures.",
+    "- **Display numerals and emphasised words (Solaris, 0.47):** stat values (`.sl-stat__value`) and display numerals use `--sl-font-mono` with `tabular-nums`; one emphasised word in a heading (`.sl-display-accent`) uses `--sl-font-display` 600 with an optical `accent → depth` gradient. Why: tabular figures stay aligned during live updates, and Geist 600 stays crisp at every size.",
     `- **Body measure.** Running text is capped by ${code(`--sl-measure: ${measureValue}`)}, a local convention rather than a token, and never runs full-bleed. Why: long lines are hard to read.`,
   ];
 }
@@ -634,7 +635,8 @@ function components(src) {
     "",
     "These recurring parts carry the family look. A surface need not use all of them, but any it uses matches.",
     "",
-    "- **Wordmark** — the brand is typographic, with no pictorial mark: `sondalab.` in `--sl-font-brand` with the trailing period in the accent. The compact lockup is `sonda/lab`, lowercase, in `--sl-font-pixel` at `--sl-text-px-1`, untracked, with the `/` in the accent ink (`.sl-lockup`). Why: the brand face is the wordmark's and the monogram's alone, so a wordmark in the display role is a defect.",
+    "- **Wordmark** — the brand is typographic, with no pictorial mark: `sondalab.` in `--sl-font-brand` with the trailing period in the accent. The compact lockup is `sonda/lab`, lowercase, in `--sl-font-mono` 500 at `--sl-text-xs` with the `/` in the accent ink (`.sl-lockup`). Why: the brand face is the wordmark's and the monogram's alone, so a wordmark in the display role is a defect.",
+    "- **Atmospheric stage** — opt-in `.sl-stage` on the page or app shell paints a soft overhead product-tinted bloom (`--slc-accent` + `--slc-accent-depth`, with Display P3 uplift on wide-gamut screens) directly as a background layer with no `isolation: isolate`, so child glass lenses stay clear. Off in high contrast, forced colours, and `[data-sl-fx=\"off\"]`.",
     "- **Product mark** — a product's name in a header or title bar is set in the display face (`--sl-font-display`) at weight 700 with an accent dot after it: `.sl-titlebar__mark` with `.sl-titlebar__dot` in a workbench's title bar, and its page-header form `.sl-header__mark` with `.sl-header__dot` in a sticky page header (`.sl-header`), the same declarations; the `sondalab.` wordmark in the brand face (`--sl-font-brand`) stays the brand alone. Why: the product's name is UI type, and the brand face belongs to the brand.",
     "- **Eyebrow** — the micro label above a heading: `--sl-font-mono`, uppercase, `--sl-text-micro`, medium weight, lightly tracked, in the muted ink. Why: it is the strongest family signal, and it names structure only.",
     "- **Tag** — an inline mono mark at `--sl-radius-sm`, in sentence case: a 1px border in a soft accent tint, a small dot before the label, accent text. Why: mono because it carries an identifier, sentence case because it is read, not shouted.",

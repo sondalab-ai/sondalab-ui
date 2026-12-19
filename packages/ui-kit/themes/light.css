@@ -1,5 +1,6 @@
 /* GENERATED from sondalab.tokens.json — do not edit. Run `npm run gen:tokens`. */
 [data-sl-theme="light"] {
+  color-scheme: light;
   --sl-bg-canvas: #eae6e2;
   --sl-bg-surface: #fcfaf9;
   --sl-bg-surface-raised: #ffffff;
