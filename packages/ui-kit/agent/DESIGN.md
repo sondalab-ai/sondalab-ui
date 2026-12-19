@@ -711,9 +711,12 @@ Press <kbd class="sl-kbd">⌘</kbd><kbd class="sl-kbd">K</kbd>, then run <code c
 #### `stage`
 
 ```html
-<body class="sl-stage">
-  <main class="sl-wrap">…</main>
-</body>
+<div class="sl-stage">
+  <div class="sl-wrap">
+    <p class="sl-eyebrow">Solaris stage</p>
+    <p>Soft overhead product-tinted bloom painted behind the page.</p>
+  </div>
+</div>
 ```
 
 #### `monogram`
@@ -767,7 +770,10 @@ Press <kbd class="sl-kbd">⌘</kbd><kbd class="sl-kbd">K</kbd>, then run <code c
 </header>
 <section class="sl-art-horizon" style="padding-bottom: 12.5rem"> <h2>…</h2> <p>…</p> </section>
 <article class="sl-card sl-art-wash sl-art-wash--bloom" data-sl-art-seed="7"> … </article>
-<section class="sl-art-wash sl-art-wash--tide sl-art-wash--subtle" data-sl-art-seed="12"> … </section>
+<section class="sl-art-wash sl-art-wash--tide sl-art-wash--subtle" data-sl-art-seed="12">
+  <p class="sl-eyebrow">Watercolor wash</p>
+  <p>Smooth organic pigment with a subtle monochrome noise layer.</p>
+</section>
 ```
 
 ## 2. Brand and voice
