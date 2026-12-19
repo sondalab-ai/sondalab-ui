@@ -278,6 +278,19 @@
     .art-horizons h2 { font-size: 1.7rem; margin: 0.4rem 0; }
     .art-horizons p { margin: 0; color: var(--slc-text-secondary); font-size: 0.92rem; }
     .art-row .sl-art-horizon { padding: 1.2rem 1.3rem 12.5rem; border: 1px solid var(--slc-border); border-radius: var(--sl-radius-md, 8px); overflow: hidden; }
+    .art-wc-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .art-wc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 1rem; }
+    .art-wc-cards .sl-card { min-height: 11.5rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.7rem; }
+    .art-wc-cards .sl-card__title { margin-bottom: 0.25rem; }
+    .art-wc-palettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1rem; }
+    .art-wc-bgs { display: grid; gap: 1rem; }
+    .art-wc-banner { padding: clamp(1.75rem, 3.5vw, 2.75rem); border: 1px solid var(--slc-border); border-radius: var(--sl-radius-lg, 14px); background: var(--slc-surface); display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.5rem; align-items: center; }
+    @media (max-width: 780px) { .art-wc-banner { grid-template-columns: 1fr; } }
+    .art-wc-banner h3 { font-size: clamp(1.35rem, 2.4vw, 1.8rem); margin: 0.45rem 0 0.6rem; letter-spacing: -0.025em; }
+    .art-wc-banner p { margin: 0; color: var(--slc-text-secondary); font-size: 0.94rem; line-height: 1.55; max-width: 48ch; }
+    .art-wc-quiet { padding: 1.5rem 1.8rem; border: 1px solid var(--slc-border); border-radius: var(--sl-radius-lg, 14px); background: var(--slc-bg); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+    .art-wc-quiet h3 { font-size: 1.15rem; margin: 0.3rem 0 0.25rem; }
+    .art-wc-quiet p { margin: 0; color: var(--slc-text-secondary); font-size: 0.9rem; max-width: 56ch; }
     /* The field ground: the hero's glow field with no scrim, so nothing flattens
        it; at half strength, so the page's own text stays readable over its peaks. */
     .art-on-field { position: relative; overflow: hidden; }
@@ -292,7 +305,7 @@
     .sec-sub { padding-block: var(--sl-space-6) 0; border-top: 0; }
     .sec-sub::before { content: none; }
     #motion-disc { font: var(--sl-text-sm)/1.4 var(--sl-font-mono); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
-    #motion-count { display: inline-block; min-width: 2ch; font-family: var(--sl-font-pixel); font-size: var(--sl-text-px-2); font-variant-numeric: tabular-nums; line-height: 1; }
+    #motion-count { display: inline-block; min-width: 2ch; font-family: var(--sl-font-mono); font-size: var(--sl-text-xl); font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1; }
 
     /* -- phone: no sideways scroll, and the header scrolls away ----------- */
     @media (max-width: 600px) {
@@ -306,7 +319,7 @@
        data-sl-product="spexr", which the switcher sets, so the Indigo swatch
        shows it as spexr ships it with no literal here. -->
 </head>
-<body>
+<body class="sl-stage">
   <header class="top">
     <div class="wrap top-in">
       <div class="brand">
@@ -354,13 +367,13 @@
     <section>
       <div class="wrap">
         <div class="sec-head"><span class="sec-idx">01</span><h2>Type</h2></div>
-        <p class="cap">Display <b>--sl-font-display</b> Geist 600 · Sans <b>--sl-font-sans</b> Geist · Mono <b>--sl-font-mono</b> Geist Mono · Brand <b>--sl-font-brand</b> Fraunces, the wordmark and monogram only · Pixel <b>--sl-font-pixel</b> Geist Pixel Square, display numerals, the lockup and one display word, whole-cell sizes only</p>
+        <p class="cap">Display <b>--sl-font-display</b> Geist 600 · Sans <b>--sl-font-sans</b> Geist · Mono <b>--sl-font-mono</b> Geist Mono (tabular numerals, lockup, micro labels) · Brand <b>--sl-font-brand</b> Fraunces, the wordmark and monogram only</p>
         <div class="type-row" style="margin-top:1.6rem">
           <div class="line"><span class="specimen" style="font-size:clamp(2.2rem, 1.5rem + 3vw, 3.6rem);letter-spacing:-0.05em;line-height:1">Deterministic</span><span class="cap">display / clamp anchor · tracking -0.05em · set solid</span></div>
           <div class="line"><span class="specimen" style="font-size:var(--sl-text-2xl);letter-spacing:-0.03em">Heading 2xl</span><span class="cap">--sl-text-2xl · weight 600 · tracking -0.03em</span></div>
           <div class="line"><span class="specimen" style="font-size:var(--sl-text-xl)">Heading xl</span><span class="cap">--sl-text-xl</span></div>
-          <div class="line"><span class="specimen" style="font-family:var(--sl-font-pixel);font-size:var(--sl-text-px-4);font-weight:400;line-height:1.2">1,284 <span class="sl-px">shipped</span></span><span class="cap">pixel accent · <b>--sl-text-px-4</b> 50px · 4px cells · proportional, one weight, untracked</span></div>
-          <div class="line"><span class="specimen" style="font-family:var(--sl-font-pixel);font-size:var(--sl-text-px-2);font-weight:400">sonda<span style="color:var(--slc-accent-text)">/</span>lab 0123456789</span><span class="cap"><b>--sl-text-px-2</b> 25px · 2px cells · steps are 12.5px multiples: px-1 12.5 · px-2 25 · px-3 37.5 · px-4 50</span></div>
+          <div class="line"><span class="specimen" style="font-family:var(--sl-font-mono);font-size:var(--sl-text-3xl);font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-0.045em;line-height:1.1">1,284 <span class="sl-display-accent">shipped</span></span><span class="cap">Solaris display · Geist Mono tabular numerals + <b>.sl-display-accent</b> Geist 600 optical gradient</span></div>
+          <div class="line"><span class="specimen" style="font-family:var(--sl-font-mono);font-size:var(--sl-text-lg);font-weight:500;letter-spacing:0.02em">sonda<span style="color:var(--slc-accent-text)">/</span>lab 0123456789</span><span class="cap">compact lockup <b>.sl-lockup</b> · Geist Mono 500 · tabular figures</span></div>
           <div class="line"><span class="eyebrow">Structural label</span><span class="cap">micro · mono · uppercase · <b>--sl-text-micro</b> 10.5px · tracking 0.06em — structure only; controls speak in sentence case</span></div>
         </div>
         <div class="measure-demo">
@@ -1230,8 +1243,108 @@ q-0d9e   <span class="sl-term-block__err">✗</span> err    5m</pre>
     <section id="art">
       <div class="wrap">
         <div class="sec-head"><span class="sec-idx">07</span><h2>Art</h2></div>
-        <p class="cap">Bauhaus shapes (quarter disc, square, triangle, bar) on a 2px cell, shaded through the kit's Bayer matrix: <b>sl-eyebrow--mark</b> (with five more glyphs: <b>-square</b>, <b>-tri</b>, <b>-circle</b>, <b>-half</b>, <b>-stair</b>, and <b>--sl-art-mark-cell</b> to grow it by whole cells), <b>sl-rule--shapes</b>, <b>sl-rule--weave</b>, <b>sl-art-corner</b>, <b>sl-art-field</b> (with three more tiles: <b>--grid</b>, <b>--albers</b>, <b>--stripes</b>, and three fades: <b>--fade-start</b>, <b>--fade-end</b>, <b>--fade-down</b>), <b>sl-empty--void</b>, <b>sl-empty--shapes</b>, <b>sl-art-poster</b> (a print beside a page head, with three more: <b>--overprint</b>, <b>--hills</b>, <b>--orbit</b>) and <b>sl-art-horizon</b> (a scene at a section's foot, with <b>--dawn</b>). Opt-in, static and decorative; the pieces paint from the ink and the accent only, and the posters and horizons in fixed palettes of their own. The posters and horizons are procedural: <b>data-sl-art-seed</b> and <b>mountArt()</b> give each its own picture. High contrast removes every piece and the rules keep their hairline. The field's tiles and fades come first, side by side, then the posters beside their heads and the horizons behind their sections; then each piece sits beside real text three times: on flat ground, over the glow field, and in an <b>sl-invert</b> band.</p>
+        <p class="cap">Opt-in, static, decorative art: organic cold-press watercolor washes (<b>sl-art-wash</b> with <b>--bloom</b>, <b>--canopy</b>, <b>--tide</b>, <b>--mist</b>, artist palettes <b>--solaris</b>, <b>--botanical</b>, <b>--mineral</b>, and intensity <b>--subtle</b> / <b>--vivid</b>) for cards and section backgrounds, alongside Bauhaus pixel-grid pieces on a 2px cell (<b>sl-eyebrow--mark</b>, <b>sl-rule--shapes</b>, <b>sl-rule--weave</b>, <b>sl-art-corner</b>, <b>sl-art-field</b>, <b>sl-empty--void</b>, <b>sl-empty--shapes</b>, <b>sl-art-poster</b> and <b>sl-art-horizon</b>). Watercolor washes sync to the active product's accent &amp; depth tokens (or a curated artist palette) and render procedurally with cold-press paper tooth and capillary drying rims via <b>mountArt()</b> and <b>data-sl-art-seed</b>. High contrast and forced colours remove every piece cleanly.</p>
         <div class="gallery">
+          <div class="g-cell g-cell--wide" id="art-watercolors" data-art-watercolors>
+            <div class="art-wc-bar">
+              <span class="g-label">watercolor washes &middot; organic &amp; grainy pigment on cards (synced to active product accent + depth)</span>
+              <button type="button" class="sl-btn sl-btn--ghost sl-btn--sm" id="wc-shuffle">Shuffle seeds</button>
+            </div>
+            <div class="art-wc-cards">
+              <article class="sl-card sl-art-wash sl-art-wash--bloom" data-sl-art-seed="1">
+                <div>
+                  <div class="sl-eyebrow">bloom &middot; default</div>
+                  <h3 class="sl-card__title">Corner-to-corner glaze</h3>
+                  <p class="sl-card__body">Organic wet-on-wet pigment pools with drying tide-lines and clear breathing room for copy.</p>
+                </div>
+                <div class="sl-stat__value" style="font-size:1.35rem">99.94%</div>
+              </article>
+              <article class="sl-card sl-art-wash sl-art-wash--canopy" data-sl-art-seed="2">
+                <div>
+                  <div class="sl-eyebrow">canopy &middot; top wash</div>
+                  <h3 class="sl-card__title">Cascading header veil</h3>
+                  <p class="sl-card__body">Pigment drapes from the upper edge while the lower body remains calm and uncluttered.</p>
+                </div>
+                <span class="sl-badge sl-badge--ok">Healthy</span>
+              </article>
+              <article class="sl-card sl-art-wash sl-art-wash--tide" data-sl-art-seed="3">
+                <div>
+                  <div class="sl-eyebrow">tide &middot; bottom wash</div>
+                  <h3 class="sl-card__title">Coastal rise</h3>
+                  <p class="sl-card__body">Layered mineral pigment rising softly along the card foot with cold-press paper granulation.</p>
+                </div>
+                <span class="sl-badge sl-badge--info">4 probes</span>
+              </article>
+              <article class="sl-card sl-art-wash sl-art-wash--mist" data-sl-art-seed="4">
+                <div>
+                  <div class="sl-eyebrow">mist &middot; ambient</div>
+                  <h3 class="sl-card__title">Gossamer atmosphere</h3>
+                  <p class="sl-card__body">Airy, translucent wash calibrated for multi-card grids where every card stays distinct.</p>
+                </div>
+                <div class="sl-stat__value" style="font-size:1.35rem">118 ms</div>
+              </article>
+            </div>
+            <span class="g-label" style="margin-top:0.4rem">artist palettes &amp; bezel stage &middot; --solaris, --botanical, --mineral (independent of product accent)</span>
+            <div class="art-wc-palettes">
+              <article class="sl-card sl-card--bezel">
+                <div class="sl-card__stage sl-art-wash sl-art-wash--bloom sl-art-wash--solaris sl-art-wash--vivid" data-sl-art-seed="11">
+                  <div class="sl-eyebrow">Solaris triad</div>
+                  <h3 class="sl-card__title">Amber, cerulean &amp; vermilion</h3>
+                  <p class="sl-card__body">Inside a bezel stage: architectural frame outside, organic pigment grain inside.</p>
+                </div>
+                <div class="sl-card__foot">
+                  <span>sl-art-wash--solaris</span>
+                  <span class="sl-badge sl-badge--warn">Warm glaze</span>
+                </div>
+              </article>
+              <article class="sl-card sl-card--bezel">
+                <div class="sl-card__stage sl-art-wash sl-art-wash--canopy sl-art-wash--botanical sl-art-wash--vivid" data-sl-art-seed="17">
+                  <div class="sl-eyebrow">Botanical triad</div>
+                  <h3 class="sl-card__title">Viridian, ochre &amp; cobalt</h3>
+                  <p class="sl-card__body">Field-study pigments with natural granulation valleys along the upper wash.</p>
+                </div>
+                <div class="sl-card__foot">
+                  <span>sl-art-wash--botanical</span>
+                  <span class="sl-badge sl-badge--ok">Cold-press</span>
+                </div>
+              </article>
+              <article class="sl-card sl-card--bezel">
+                <div class="sl-card__stage sl-art-wash sl-art-wash--tide sl-art-wash--mineral sl-art-wash--vivid" data-sl-art-seed="23">
+                  <div class="sl-eyebrow">Mineral triad</div>
+                  <h3 class="sl-card__title">Indigo, rose &amp; malachite</h3>
+                  <p class="sl-card__body">Jewel-tone translucent glazes that stay luminous across both ink and paper themes.</p>
+                </div>
+                <div class="sl-card__foot">
+                  <span>sl-art-wash--mineral</span>
+                  <span class="sl-badge sl-badge--info">Seed 23</span>
+                </div>
+              </article>
+            </div>
+            <span class="g-label" style="margin-top:0.4rem">watercolor as section backgrounds &middot; full-width atmospheric ground with frosted glass &amp; quiet variant</span>
+            <div class="art-wc-bgs">
+              <div class="art-wc-banner sl-art-wash sl-art-wash--tide sl-art-wash--vivid" data-sl-art-seed="31">
+                <div>
+                  <div class="sl-eyebrow sl-eyebrow--mark sl-eyebrow--mark-circle">Section background &middot; --tide</div>
+                  <h3>Organic warmth behind structured systems</h3>
+                  <p>Because <code>.sl-art-wash</code> never sets <code>isolation: isolate</code>, frosted glass surfaces placed inside a washed section refract the grainy watercolor pigment right behind them.</p>
+                </div>
+                <div class="sl-card sl-fx-glass" style="padding:1.2rem 1.3rem">
+                  <div class="sl-eyebrow">Refracted glass over wash</div>
+                  <h4 style="margin:0.35rem 0 0.3rem;font-size:1rem">Deploy pipeline ready</h4>
+                  <p class="sl-card__body" style="margin-bottom:0.8rem">14 checks passed &middot; zero token drift detected.</p>
+                  <button type="button" class="sl-btn sl-btn--primary sl-btn--sm">Inspect release</button>
+                </div>
+              </div>
+              <div class="art-wc-quiet sl-art-wash sl-art-wash--mist sl-art-wash--subtle" data-sl-art-seed="42">
+                <div>
+                  <div class="sl-eyebrow">Quiet background &middot; --mist --subtle</div>
+                  <h3>Whisper-quiet paper grain for dense bands</h3>
+                  <p><code>.sl-art-wash--subtle</code> dials opacity to 0.56 so tables, forms and documentation sections gain subtle organic texture without competing with copy.</p>
+                </div>
+                <span class="sl-tag">sl-art-wash--mist</span>
+              </div>
+            </div>
+          </div>
           <div class="g-cell g-cell--wide" data-art-fields>
             <span class="g-label">the fields &middot; four tiles, three fades, one tone</span>
             <div class="art-fields">
@@ -1273,7 +1386,7 @@ q-0d9e   <span class="sl-term-block__err">✗</span> err    5m</pre>
             </div>
           </div>
           <div class="g-cell g-cell--wide" data-art-posters>
-            <span class="g-label">the posters &middot; four prints, each beside its head, never under it</span>
+            <span class="g-label">the posters &middot; four mixed-media prints blending smooth organic watercolor atmosphere, crisp pixel risograph, and subtle paper noise</span>
             <div class="art-heads">
               <div class="art-head">
                 <div>
@@ -1514,6 +1627,13 @@ q-0d9e   <span class="sl-term-block__err">✗</span> err    5m</pre>
     import { mountArt } from "../packages/ui-kit/art.js";
     mountSignals();
     mountArt();
+    let wcEpoch = 100;
+    document.getElementById("wc-shuffle")?.addEventListener("click", () => {
+      wcEpoch += 17;
+      document.querySelectorAll("#art-watercolors .sl-art-wash").forEach((el, i) => {
+        el.setAttribute("data-sl-art-seed", String(wcEpoch + i * 7));
+      });
+    });
   </script>
   <script type="module">
     // Kit motion: each part dissolves out and back in through motion.js.

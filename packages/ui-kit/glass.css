@@ -241,6 +241,16 @@
    The owner's pick (2026-09-25, lab/r5-read.html), with the text halo in
    effects.css; neither blurs the glass further. 1 turns it off. */
 @property --slg-lens-contrast { syntax: "<number>"; inherits: true; initial-value: 0.72; }
+
+/* Light theme (Solaris, 0.47): contrast(0.72) pulls bright paper down toward
+   muddy gray on glass cards. Keep full backdrop clarity (1) and a luminous
+   frosted surface veil on light themes while dark keeps its 0.72 softening. */
+:root[data-sl-theme="light"] {
+  --slg-lens-contrast: 1;
+  --slg-tint-lens: 62%;
+  --slg-tint-a: 58%;
+  --slg-tint-deep-a: 42%;
+}
 .sl-glass.is-lensed { background-color: transparent; }
 /* The dead blur described above, taken away: it filtered nothing and was
    still one more filtered surface to composite per lensed host. */

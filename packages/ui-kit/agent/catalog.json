@@ -1057,10 +1057,24 @@
       "id": "pixel-word",
       "kind": "signature",
       "classes": [
+        "sl-display-accent",
         "sl-px"
       ],
       "roleVars": [
-        "--slc-accent-text"
+        "--slc-accent-text",
+        "--slc-accent-depth"
+      ]
+    },
+    {
+      "id": "stage",
+      "kind": "signature",
+      "classes": [
+        "sl-stage"
+      ],
+      "roleVars": [
+        "--slc-accent",
+        "--slc-accent-depth",
+        "--slc-glow"
       ]
     },
     {
@@ -1147,11 +1161,19 @@
         "sl-art-poster--hills",
         "sl-art-poster--orbit",
         "sl-art-horizon",
-        "sl-art-horizon--dawn"
+        "sl-art-horizon--dawn",
+        "sl-art-wash",
+        "sl-art-wash--canopy",
+        "sl-art-wash--tide",
+        "sl-art-wash--mist",
+        "sl-art-wash--subtle",
+        "sl-art-wash--vivid"
       ],
       "roleVars": [
         "--slc-text",
-        "--slc-accent-text"
+        "--slc-accent-text",
+        "--slc-accent",
+        "--slc-accent-depth"
       ]
     }
   ]

@@ -30,20 +30,21 @@
 
 import { roleColour } from "./colour.js";
 
-const HOSTS = '.sl-fx-aurora:is([data-sl-fx-live="busy"], [data-sl-fx-live="run"])';
-/** Canvases beyond this fall back to the CSS arc: a WebGL context each, and
- *  browsers cap how many a page may hold. */
-const MAX_LIVE = 8;
+const HOSTS = '.sl-fx-aurora:is([data-sl-fx-live="on"], [data-sl-fx-live="busy"], [data-sl-fx-live="run"])';
+/** Canvases beyond this fall back to the CSS arc/curtains: a WebGL context
+ *  each, and browsers cap how many a page may hold. */
+const MAX_LIVE = 10;
 /** How far the light may reach past the host's box, in CSS px. At 6 the run
  *  light still carried 18% alpha where the canvas ended and stopped on a hard
  *  rectangle; by 16 its bleed is under 0.5%, and FS_RUN fades it to zero here. */
 const PAD = 16;
 const REDUCE = "(prefers-reduced-motion: reduce)";
 const STILL = "data-sl-fx-still";
+const PHI = 0.618033988749895;
 
 const VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 const HEAD = `precision highp float;
-uniform vec2 uSize; uniform float uR,uT,uPad,uDpr,uDark; uniform vec3 uA,uB;
+uniform vec2 uSize; uniform float uR,uT,uPad,uDpr,uDark,uCount,uPhase; uniform vec3 uA,uB;
 float sd(vec2 p){vec2 q=abs(p)-uSize*.5+uR;return length(max(q,0.))+min(max(q.x,q.y),0.)-uR;}
 float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -51,6 +52,69 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 vec2 P(){vec2 fc=gl_FragCoord.xy/uDpr; vec2 full=uSize+2.*uPad; return vec2(fc.x-full.x*.5, full.y*.5-fc.y);}
 float perim(vec2 p){ float a=atan(p.y/uSize.y, p.x/uSize.x); return fract(a/6.2831853+.625); }
 `;
+/** on: volumetric aurora borealis curtains inside the glass — five curved,
+ *  domain-warped silk ribbons with luminous caustic ridges, fine upward-
+ *  streaming light rays, and a soft horizon glow. Clipped cleanly to sd(p). */
+const FS_ON = HEAD + `void main(){
+  vec2 p=P(); float d=sd(p);
+  float inside=1.-smoothstep(-.75,.75,d);
+  if(inside<=0.){gl_FragColor=vec4(0);return;}
+  float x=p.x/max(uSize.x*.5,1.);
+  float h=clamp(.5-p.y/max(uSize.y,1.),0.,1.);
+  float t=uT;
+  float cnt=max(uCount,1.);
+  float density=clamp((cnt-3.)/5.,0.,1.5);
+  vec3 acc=vec3(0.); float energy=0.;
+  for(int i=0;i<5;i++){
+    float fi=float(i);
+    float ph=uPhase*6.2831853+fi*1.97;
+    float sp=.18+fi*.045;
+    float freq=(1.05+fi*.32)*(1.+density*.55);
+    float n1=vn(vec2(x*1.35+t*.09+fi*.7, fi*2.1-t*.06));
+    float wx=x*freq+sin(x*1.6+t*sp+ph)*.36+(n1-.5)*.82;
+    float ridge=.04+fi*.085
+               +.10*sin(wx*1.3+t*(.26+fi*.05)+ph)
+               +.055*cos(wx*2.45-t*.19+ph*1.3);
+    float dy=h-ridge;
+    float below=exp(min(dy,0.)*20.);
+    float above=exp(-max(dy,0.)*(2.5+fi*.38));
+    float body=dy<0.?below:above;
+    float caustic=exp(-dy*dy*135.);
+    float rFreq=(2.1+density*2.2)*(1.+fi*.18);
+    float rayX=wx*rFreq+max(dy,0.)*.55*sin(ph+t*.14);
+    float r1=vn(vec2(rayX*2.1, h*.55-t*(.30+fi*.06)+ph));
+    float r2=vn(vec2(rayX*4.6+3.7, h*.95-t*.52-ph*.5));
+    float rays=smoothstep(.24,1.16,r1*.68+r2*.52);
+    float fold=.52+.48*sin(wx*1.85-t*.32+ph);
+    float w=(body*rays*(.65+.55*fold)+caustic*(.38+.62*rays))*(.30-.032*fi);
+    float mixT=clamp(.15+.55*smoothstep(0.,1.,h+.25*sin(wx+ph))+.28*sin(fi*1.4+x*.9-t*.16),0.,1.);
+    vec3 col=mix(uA,uB,mixT);
+    col=mix(col,vec3(1.),caustic*(uDark>.5?.26:.14));
+    acc+=col*w;
+    energy+=w;
+  }
+  // Luminous horizon bed + subtle inner edge refraction kiss at the foot
+  float foot=exp(-h*4.8)*(.30+.10*sin(x*1.7+t*.28+uPhase*6.2831853));
+  vec3 footCol=mix(uA,uB,.5+.5*sin(x*1.25-t*.2+uPhase*6.2831853));
+  float rimKiss=exp(d/6.)*(1.-smoothstep(.15,.75,h))*.20;
+  acc+=footCol*(foot+rimKiss);
+  energy+=(foot+rimKiss)*.75;
+  // Keep top copy effortlessly legible
+  float topClear=1.-smoothstep(.62,1.,h)*(uDark>.5?.68:.78);
+  acc*=topClear; energy*=topClear;
+  vec3 outCol; float a;
+  if(uDark>.5){
+    outCol=1.-exp(-acc*1.35);
+    a=clamp(1.-exp(-energy*1.25),0.,.90)*inside;
+  }else{
+    vec3 pure=energy>1e-3?acc/energy:uA;
+    // Keep sunlit light-mode silk luminous and airy, never muddy
+    outCol=mix(pure,min(pure*1.12+.06,vec3(1.)),.28);
+    a=clamp(1.-exp(-energy*.82),0.,.56)*inside;
+  }
+  float dz=(hash(gl_FragCoord.xy+uT)-.5)/255.;
+  gl_FragColor=vec4(outCol*a+dz*inside,a);
+}`;
 /** run: two bodies of light travelling the edge, accent receding to depth. */
 const FS_RUN = HEAD + `void main(){
   vec2 p=P(); float d=sd(p);
@@ -85,7 +149,14 @@ let t0 = 0;
 /** The frame time the light froze at, or null while it moves. */
 let stillAt = null;
 let motion = null;
-const UNIFORMS = ["uSize", "uR", "uT", "uPad", "uDpr", "uDark", "uA", "uB"];
+const UNIFORMS = ["uSize", "uR", "uT", "uPad", "uDpr", "uDark", "uCount", "uPhase", "uA", "uB"];
+const phases = new WeakMap();
+let phaseSeq = 0;
+function phaseFor(el) {
+  let ph = phases.get(el);
+  if (ph === undefined) { ph = (phaseSeq++ * PHI) % 1; phases.set(el, ph); }
+  return ph;
+}
 /** Same margin as effects.js's near marking: a light is drawing before it
  *  crosses the fold, never after. */
 const NEAR_MARGIN = "200px";
@@ -143,6 +214,7 @@ function compile(gl, fs) {
 function wanted(el) {
   if (!el.matches(HOSTS) || !el.isConnected) return false;
   if (el.matches(".sl-fx-aurora--linear, .sl-fx-aurora--rim")) return false;
+  if (el.getAttribute("data-sl-fx-live") === "on" && el.matches(".sl-fx-aurora--sweep, .sl-fx-aurora--beam")) return false;
   if (el.getAttribute("style")?.includes("--slfx-progress")) return false;
   if (el.closest('[data-sl-fx="off"]')) return false;
   return el.ownerDocument.documentElement.getAttribute("data-sl-theme") !== "high-contrast";
@@ -156,7 +228,7 @@ function attach(el) {
   const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true });
   if (!gl) return;
   const mode = el.getAttribute("data-sl-fx-live");
-  const prog = compile(gl, mode === "run" ? FS_RUN : FS_BUSY);
+  const prog = compile(gl, mode === "run" ? FS_RUN : mode === "on" ? FS_ON : FS_BUSY);
   if (!prog) return;
   gl.useProgram(prog);
   const buf = gl.createBuffer();
@@ -168,10 +240,12 @@ function attach(el) {
   el.append(canvas);
   el.classList.add("is-live-lit");
   const u = Object.fromEntries(UNIFORMS.map((n) => [n, gl.getUniformLocation(prog, n)]));
+  const isLightPair = mode === "run" || mode === "on";
   live.set(el, {
     canvas, gl, u, mode,
-    a: roleColour(el, mode === "run" ? "--slfx-light-a" : "--slc-accent"),
-    b: roleColour(el, mode === "run" ? "--slfx-light-b" : "--slfx-depth"),
+    a: roleColour(el, isLightPair ? "--slfx-light-a" : "--slc-accent"),
+    b: roleColour(el, isLightPair ? "--slfx-light-b" : "--slfx-depth"),
+    phase: phaseFor(el),
     near: true, dirty: true, w: el.offsetWidth, h: el.offsetHeight, dpr: 0,
   });
   observers();
@@ -208,12 +282,16 @@ function setup(el, it, dpr) {
     it.canvas.height = h;
     gl.viewport(0, 0, w, h);
   }
+  const cs = getComputedStyle(el);
   const dark = el.ownerDocument.documentElement.getAttribute("data-sl-theme") !== "light";
+  const count = parseFloat(cs.getPropertyValue?.("--slfx-pillar-count")) || 3;
   gl.uniform2f(u.uSize, it.w, it.h);
-  gl.uniform1f(u.uR, Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, it.h / 2, it.w / 2));
+  gl.uniform1f(u.uR, Math.min(parseFloat(cs.borderTopLeftRadius) || 0, it.h / 2, it.w / 2));
   gl.uniform1f(u.uPad, PAD);
   gl.uniform1f(u.uDpr, dpr);
   gl.uniform1f(u.uDark, dark ? 1 : 0);
+  if (u.uCount) gl.uniform1f(u.uCount, count);
+  if (u.uPhase) gl.uniform1f(u.uPhase, it.phase);
   gl.uniform3f(u.uA, it.a[0], it.a[1], it.a[2]);
   gl.uniform3f(u.uB, it.b[0], it.b[1], it.b[2]);
   it.dpr = dpr;
@@ -302,16 +380,16 @@ export function liveLight(root) {
     if (records.every((r) => r.attributeName === STILL)) { ensureLoop(); return; }
     for (const el of [...live.keys()]) reconcile(el);
     scan(root);
-    // A theme switch re-reads the colours on the next attach.
+    // A theme or product switch re-reads the colours on the next attach.
     for (const [el, it] of live) {
-      const mode = it.mode;
-      it.a = roleColour(el, mode === "run" ? "--slfx-light-a" : "--slc-accent");
-      it.b = roleColour(el, mode === "run" ? "--slfx-light-b" : "--slfx-depth");
+      const isLightPair = it.mode === "run" || it.mode === "on";
+      it.a = roleColour(el, isLightPair ? "--slfx-light-a" : "--slc-accent");
+      it.b = roleColour(el, isLightPair ? "--slfx-light-b" : "--slfx-depth");
       it.dirty = true;
     }
     ensureLoop();
   });
-  theme.observe(doc.documentElement, { attributes: true, attributeFilter: ["data-sl-theme", "style", STILL] });
+  theme.observe(doc.documentElement, { attributes: true, attributeFilter: ["data-sl-theme", "data-sl-product", "style", STILL] });
   return {
     stop() {
       watch.disconnect();

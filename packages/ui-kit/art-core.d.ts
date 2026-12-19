@@ -56,3 +56,42 @@ export declare function renderHorizon(name: keyof typeof HORIZONS, cols: number,
 export declare function renderHorizonStrip(name: keyof typeof HORIZONS): ArtPicture | null;
 /** A picture's colour layer, or its ink as an opaque mask, as RGBA bytes. */
 export declare function toRgba(picture: ArtPicture, layer?: "colour" | "ink"): Uint8ClampedArray;
+
+/** A rendered organic, grainy watercolor wash as straight RGBA bytes. */
+export interface WatercolorPicture {
+  width: number;
+  height: number;
+  data: Uint8ClampedArray;
+}
+
+export interface WatercolorOptions {
+  /** Custom pigment RGB triples in 0..1 (e.g. product accent + depth companion). */
+  colors?: [number, number, number][];
+  /** Curated artist palette key; overrides `colors` when set. */
+  palette?: keyof typeof WATERCOLOR_PALETTES;
+  /** True for dark-theme ink-wash calibration, false for light cold-press paper. */
+  dark?: boolean;
+  /** Pigment wash density multiplier (default 0.34 light / 0.40 dark). */
+  strength?: number;
+}
+
+/** Curated artist watercolor triads (hex). */
+export declare const WATERCOLOR_PALETTES: Record<"solaris" | "botanical" | "mineral", [string, string, string]>;
+/** The four watercolor compositions: bloom, canopy, tide, mist. */
+export declare const WATERCOLOR_SCENES: Record<"bloom" | "canopy" | "tide" | "mist", (vary: ArtVary) => unknown[]>;
+/** Renders a smooth organic watercolor wash deterministically from a seed. */
+export declare function renderWatercolor(
+  name?: keyof typeof WATERCOLOR_SCENES,
+  width?: number,
+  height?: number,
+  seed?: number,
+  opts?: WatercolorOptions,
+): WatercolorPicture;
+/** Renders a crisp tileable monochrome noise texture for subtle surface grain. */
+export declare function renderGrain(size?: number, seed?: number, dark?: boolean): WatercolorPicture;
+/** Renders a mixed-media poster blending smooth organic watercolor atmosphere with the crisp pixel-risograph print. */
+export declare function renderPosterWatercolor(
+  name?: keyof typeof POSTERS,
+  seed?: number,
+  scale?: number,
+): WatercolorPicture;

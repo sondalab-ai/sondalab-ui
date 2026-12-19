@@ -4,7 +4,10 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, resolve } from "node:path";
-import { ART_CELL_PX, HORIZON_ROWS, renderPoster, renderHorizon, toRgba } from "../packages/ui-kit/art-core.js";
+import {
+  ART_CELL_PX, HORIZON_ROWS, WATERCOLOR_SCENES, WATERCOLOR_PALETTES,
+  renderPoster, renderHorizon, renderWatercolor, renderGrain, renderPosterWatercolor, toRgba,
+} from "../packages/ui-kit/art-core.js";
 
 // art.js is judged on source (what it imports, what it may never contain)
 // and on what it sets, driven against a minimal fake page.
@@ -177,15 +180,18 @@ test("elements added later are drawn, and stop() disconnects every observer", ()
   } finally { page.forget(); }
 });
 
-test("seed 0 on a poster is the stylesheet's picture: nothing is drawn", () => {
+test("seed 0 on a poster leaves --_sl-art-live to the stylesheet and sets the blended watercolor layer", () => {
   const page = fakePage();
   try {
     const zero = page.add(["sl-art-poster", "sl-art-poster--hills"], { "data-sl-art-seed": "0" });
     const empty = page.add(["sl-art-poster"], { "data-sl-art-seed": "" });
     const handle = mountArt(page.doc);
-    assert.equal(page.canvases, 0);
     assert.equal(zero.style.has("--_sl-art-live"), false);
     assert.equal(empty.style.has("--_sl-art-live"), false);
+    assert.ok(zero.style.has("--_sl-art-poster-blend"), "seed 0 poster gets mixed-media watercolor blend");
+    assert.ok(empty.style.has("--_sl-art-poster-blend"), "unseeded poster gets mixed-media watercolor blend");
+    assert.ok(zero.style.has("--_sl-art-wash-grain"), "poster gets subtle monochrome noise tile");
+    assert.notEqual(zero.style.get("--_sl-art-poster-blend"), empty.style.get("--_sl-art-poster-blend"), "hills and dawn blends differ");
     handle.stop();
   } finally { page.forget(); }
 });
@@ -235,9 +241,93 @@ test("where no canvas can encode a picture, nothing is set and the stylesheet's 
     page.noCanvas();
     const poster = page.add(["sl-art-poster"], { "data-sl-art-seed": "4" });
     const horizon = page.add(["sl-art-horizon"], {}, 640);
+    const wash = page.add(["sl-art-wash"], { "data-sl-art-seed": "2" }, 320);
     const handle = mountArt(page.doc);
     assert.equal(poster.style.has("--_sl-art-live"), false);
     assert.ok(!horizon.style.has("--_sl-art-live-bg") && !horizon.style.has("--_sl-art-live-ink"));
+    assert.equal(wash.style.has("--_sl-art-wash"), false);
     handle.stop();
+  } finally { page.forget(); }
+});
+
+test("renderPosterWatercolor blends every poster scene deterministically and tracks mirrored seeds", () => {
+  for (const name of ["dawn", "overprint", "hills", "orbit"]) {
+    const a = renderPosterWatercolor(name, 0, 1);
+    const b = renderPosterWatercolor(name, 0, 1);
+    const s = renderPosterWatercolor(name, 3, 1);
+    assert.equal(a.width, 126);
+    assert.equal(a.height, 78);
+    assert.deepEqual(a.data, b.data, `${name} seed 0 is deterministic`);
+    assert.notDeepEqual(a.data, s.data, `${name} seed 3 differs from seed 0`);
+  }
+});
+
+test("renderWatercolor is deterministic, organic, and honours scenes, palettes, custom colours and theme", () => {
+  const a1 = renderWatercolor("bloom", 64, 40, 7, { dark: true });
+  const a2 = renderWatercolor("bloom", 64, 40, 7, { dark: true });
+  const b  = renderWatercolor("bloom", 64, 40, 8, { dark: true });
+  assert.equal(a1.data.length, 64 * 40 * 4);
+  assert.deepEqual(a1.data, a2.data, "same seed reproduces identical RGBA bytes");
+  assert.notDeepEqual(a1.data, b.data, "a different seed paints a different wash");
+
+  // Every registered scene and curated palette paints visible translucent pigment with breathing room
+  for (const scene of Object.keys(WATERCOLOR_SCENES)) {
+    const pic = renderWatercolor(scene, 64, 40, 3, { dark: false });
+    let painted = 0, transparent = 0;
+    for (let i = 3; i < pic.data.length; i += 4) {
+      if (pic.data[i] > 10) painted++;
+      else transparent++;
+    }
+    assert.ok(painted > 100, `scene ${scene} paints visible pigment`);
+    assert.ok(transparent > 50, `scene ${scene} leaves negative space`);
+  }
+  const sol = renderWatercolor("canopy", 64, 40, 2, { palette: "solaris", dark: false });
+  const bot = renderWatercolor("canopy", 64, 40, 2, { palette: "botanical", dark: false });
+  const min = renderWatercolor("canopy", 64, 40, 2, { palette: "mineral", dark: false });
+  assert.notDeepEqual(sol.data, bot.data);
+  assert.notDeepEqual(bot.data, min.data);
+
+  const custom = renderWatercolor("tide", 64, 40, 5, { colors: [[0.9, 0.4, 0.1], [0.1, 0.6, 0.8]], dark: true });
+  const light  = renderWatercolor("tide", 64, 40, 5, { colors: [[0.9, 0.4, 0.1], [0.1, 0.6, 0.8]], dark: false });
+  assert.notDeepEqual(custom.data, light.data, "dark and light calibration differ");
+});
+
+test("mountArt adopts .sl-art-wash, caches wash + subtle monochrome grain, responds to seed/class/theme, and releases cleanly", () => {
+  const page = fakePage();
+  try {
+    const cardA = page.add(["sl-art-wash", "sl-art-wash--bloom"], { "data-sl-art-seed": "7" }, 320);
+    const cardB = page.add(["sl-art-wash", "sl-art-wash--bloom"], { "data-sl-art-seed": "7" }, 320);
+    const handle = mountArt(page.doc);
+    assert.ok(cardA.style.has("--_sl-art-wash"), "sets --_sl-art-wash on mount");
+    assert.ok(cardA.style.has("--_sl-art-wash-grain"), "sets subtle monochrome --_sl-art-wash-grain on mount");
+    assert.equal(cardA.style.get("--_sl-art-wash"), cardB.style.get("--_sl-art-wash"));
+    assert.equal(cardA.style.get("--_sl-art-wash-grain"), cardB.style.get("--_sl-art-wash-grain"));
+    assert.equal(page.canvases, 2, "identical wash key reuses cache (1 wash + 1 shared grain tile)");
+
+    const g = renderGrain(32, 1, true);
+    for (let i = 0; i < g.data.length; i += 4) {
+      assert.equal(g.data[i], g.data[i + 1], "grain is monochrome (R === G)");
+      assert.equal(g.data[i + 1], g.data[i + 2], "grain is monochrome (G === B)");
+      assert.ok(g.data[i + 3] <= 20, "grain alpha stays subtle");
+    }
+
+    const first = cardA.style.get("--_sl-art-wash");
+    page.attr(cardA, "data-sl-art-seed", "9");
+    assert.notEqual(cardA.style.get("--_sl-art-wash"), first, "seed change redraws wash");
+
+    const afterSeed = cardA.style.get("--_sl-art-wash");
+    page.reclass(cardA, ["sl-art-wash--bloom"], ["sl-art-wash--canopy", "sl-art-wash--botanical"]);
+    assert.notEqual(cardA.style.get("--_sl-art-wash"), afterSeed, "scene/palette class change redraws wash");
+
+    const beforeTheme = cardA.style.get("--_sl-art-wash");
+    page.doc.documentElement.attrs["data-sl-theme"] = "light";
+    page.observers[1].cb([{ type: "attributes", target: page.doc.documentElement, attributeName: "data-sl-theme" }]);
+    assert.notEqual(cardA.style.get("--_sl-art-wash"), beforeTheme, "theme change redraws wash");
+
+    page.reclass(cardA, ["sl-art-wash", "sl-art-wash--canopy", "sl-art-wash--botanical"], []);
+    assert.equal(cardA.style.has("--_sl-art-wash"), false, "removing .sl-art-wash releases --_sl-art-wash");
+    assert.equal(cardA.style.has("--_sl-art-wash-grain"), false, "removing .sl-art-wash releases --_sl-art-wash-grain");
+    handle.stop();
+    assert.equal(page.observers[1].off, true, "stop() disconnects theme observer");
   } finally { page.forget(); }
 });

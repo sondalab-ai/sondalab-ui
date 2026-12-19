@@ -44,9 +44,20 @@ let armed = false;
 let burstBudget = 1;
 let burstsRunning = 0;
 
+const SPOTLIGHT_SEL = ".sl-card--bezel, .sl-fx-spotlight";
+
+function onSpotlightPointer(ev) {
+  const host = ev.target.closest(SPOTLIGHT_SEL);
+  if (!host || host.closest('[data-sl-fx="off"]')) return;
+  const r = host.getBoundingClientRect();
+  host.style.setProperty("--slfx-mx", `${Math.round(ev.clientX - r.left)}px`);
+  host.style.setProperty("--slfx-my", `${Math.round(ev.clientY - r.top)}px`);
+}
+
 function onPointerMove(ev) {
   if (!(ev.target instanceof Element)) return;
   onSpecPointer(ev);
+  onSpotlightPointer(ev);
 }
 
 /* ── glass: the specular edge ─────────────────────────────────────────────────

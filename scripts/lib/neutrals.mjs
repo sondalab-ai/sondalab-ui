@@ -163,10 +163,27 @@ export function fillFor(registry, id) {
   return Object.keys(fill).length ? fill : null;
 }
 
+/** A product's companion depth hue per theme (the registry's `depth`, after
+ *  following `inherits`), emitted as --sl-accent-depth in products.css and
+ *  products.<id>.depth in neutrals.json (Solaris optics). */
+export function depthFor(registry, id) {
+  const { entry } = resolveRegistryEntry(registry, id);
+  if (!entry.depth) return null;
+  const depth = {};
+  for (const theme of THEMES) {
+    const hex = entry.depth[theme];
+    if (hex === undefined) continue;
+    if (!HEX6.test(hex)) throw new Error(`accent-registry: "${id}" depth.${theme} ${hex} is not a 6-digit hex`);
+    depth[theme] = hex;
+  }
+  return Object.keys(depth).length ? depth : null;
+}
+
 /** The whole build: the ladder as given plus every registered product's
  *  roles on both themes, the baked syntax palette (`code`, the same for every
- *  product) and each product's registered fill. `info` (per-role L, C, gamut
- *  excess) is for the validator and is not written to neutrals.json. */
+ *  product) and each product's registered fill and companion depth hue.
+ *  `info` (per-role L, C, gamut excess) is for the validator and is not
+ *  written to neutrals.json. */
 export function buildNeutrals(tokens, registry) {
   const spec = tokens.neutrals;
   const code = bakeCode(tokens.code);
@@ -177,6 +194,8 @@ export function buildNeutrals(tokens, registry) {
     if (inherits) p.inherits = inherits;
     const fill = fillFor(registry, id);
     if (fill) p.fill = fill;
+    const depth = depthFor(registry, id);
+    if (depth) p.depth = depth;
     for (const theme of THEMES) {
       const accent = accentFor(tokens, registry, id, theme);
       const h = hueOf(accent);
@@ -345,6 +364,7 @@ export function neutralsJson(build, header = NEUTRALS_JSON_NOTE) {
       ...(p.inherits ? { inherits: p.inherits } : {}),
       accent: p.accent,
       ...(p.fill ? { fill: p.fill } : {}),
+      ...(p.depth ? { depth: p.depth } : {}),
       hue: Object.fromEntries(THEMES.map((t) => [t, p.hue[t] === null ? null : Math.round(p.hue[t] * 100) / 100])),
       light: withCode(p.light, "light"),
       dark: withCode(p.dark, "dark"),
@@ -369,6 +389,7 @@ export function productsCss(build, header = PRODUCTS_CSS_HEADER) {
       const sel = `[data-sl-product="${id}"][data-sl-theme="${theme}"],\n[data-sl-product="${id}"] [data-sl-theme="${theme}"]`;
       const decls = declarationsFor(p[theme]);
       if (p.fill?.[theme]) decls.push(["--slc-accent-fill", p.fill[theme]]);
+      if (p.depth?.[theme]) decls.push(["--sl-accent-depth", p.depth[theme]]);
       css += `${sel} {\n${decls.map(([k, v]) => `  ${k}: ${v};`).join("\n")}\n}\n`;
     }
   }

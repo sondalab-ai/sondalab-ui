@@ -238,11 +238,12 @@ test("the marks beside text keep the probe's tones, from role vars only", () => 
 
 });
 
-test("the poster is a print beside text: one layer, in colours of its own", () => {
+test("the poster is a print beside text: static pixel layer on ::before and mixed-media watercolor blend on ::after", () => {
   // It never sits under text (the hero-field is out, design-language.md),
-  // so the underlay contrast test does not bind it. Since 0.45 it is a
-  // procedural print on its own paper (owner, 2026-11-11): one image in a
-  // fixed palette that reads no role, the live picture first.
+  // so the underlay contrast test does not bind it. ::before holds the static
+  // 0.45 pixel print fallback; since 0.47 ::after upgrades to the mixed-media
+  // smooth watercolor + crisp risograph print + subtle monochrome noise when
+  // mountArt() runs (and stays transparent when JS is absent).
   assert.ok(!UNDERLAY.includes("sl-art-poster"));
   const rules = parseSheet(raw);
   const host = el({ classes: ["sl-art-poster"], parent: el({ tag: "body", parent: el({ tag: "html", attrs: { "data-sl-theme": "light" } }) }) });
@@ -250,7 +251,11 @@ test("the poster is a print beside text: one layer, in colours of its own", () =
   assert.equal(colour.get("background").value, "var(--_sl-art-live, var(--_sl-art-poster, var(--sl-art-poster-dawn))) 0 0 / 100% 100% no-repeat");
   assert.equal(colour.get("mask"), undefined, "the print is not masked");
   assert.equal(colour.get("--_sl-art-paint"), undefined, "the print reads no role");
-  assert.deepEqual(rulesNaming("sl-art-poster", "after"), [], "a poster has one layer");
+  const blend = cascaded(rules, el({ pseudo: "after", parent: host }));
+  assert.match(blend.get("background-image")?.value ?? "", /var\(--_sl-art-wash-grain, none\)/, "::after layers subtle noise");
+  assert.match(blend.get("background-image")?.value ?? "", /var\(--_sl-art-poster-blend, none\)/, "::after layers watercolor blend");
+  assert.equal(blend.get("pointer-events")?.value, "none");
+  assert.equal(cascaded(rules, el({ pseudo: "after", parent: el({ classes: ["sl-art-poster"], parent: el({ tag: "body", parent: el({ tag: "html", attrs: { "data-sl-theme": "high-contrast" } }) }) }) })).get("background")?.value, "none", "high contrast removes poster ::after");
 });
 
 test("the horizon is behind a section, not under its text: colour in its own palette, ink from the page", () => {
