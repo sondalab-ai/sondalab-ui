@@ -247,9 +247,12 @@
      accent as a thin line. */
   --slc-seam:   var(--slc-accent-text);
   /* How strongly an accent glow shows: a number, not a colour, because it
-     cannot be read off the ground. Solaris (0.47): 0.85 here and on dark,
-     0.55 on the light theme, 0 on high contrast and under forced colours. */
-  --slc-glow:   0.85;
+     cannot be read off the ground. 0.5 here and on dark, 0.35 on the light
+     theme, 0 on high contrast and under forced colours (blocks at the end).
+     A checked control's glow spends it (0.32), and so do the lit pane and
+     the toast's tick (0.33); the focus halo only asks whether it is 0, and
+     keeps its ~22% on paper and ink alike (owner's ruling). */
+  --slc-glow:   0.5;
   --slc-depth-tile:   inset 0 1px 0 var(--slc-lit), 0 0 0 1px var(--slc-border), var(--slc-shadow-sm);
   /* A tile that does not leave its row: an active tab, a current activity
      button. Lit and ringed, no cast. */
@@ -1735,30 +1738,15 @@ textarea.sl-field__input { resize: vertical; min-height: 4.5rem; line-height: va
     opacity var(--sl-motion-mid, 220ms) var(--sl-motion-enter, var(--sl-motion-ease, ease)),
     translate var(--sl-motion-mid, 220ms) var(--sl-motion-enter, var(--sl-motion-ease, ease));
 }
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root:not([data-sl-theme="high-contrast"]) .sl-toast {
-    background-color: color-mix(in srgb, var(--slc-raised) 92%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(1.5);
-    backdrop-filter: blur(18px) saturate(1.5);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .sl-toast {
-    background-color: var(--slc-raised);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
 @starting-style { .sl-toast { opacity: 0; translate: 0 6px; } }
 .sl-toast::before {
   content: "";
   position: absolute;
   inset-block-start: 0;
-  inset-inline: var(--sl-space-4, 1rem) 42%;
-  height: 2px;
-  border-radius: 0 0 2px 2px;
+  inset-inline: var(--sl-space-4, 1rem) 50%;
+  height: 1px;
   background-image: linear-gradient(var(--_sl-seam-dir, 90deg), var(--_sl-tone), transparent);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--_sl-tone) calc(62% * min(1, var(--slc-glow) * 1000)), transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--_sl-tone) calc(50% * min(1, var(--slc-glow) * 1000)), transparent);
   pointer-events: none;
 }
 :where(.sl-toast):dir(rtl) { --_sl-seam-dir: 270deg; }
@@ -3538,8 +3526,8 @@ a.sl-breadcrumb__item:hover { color: var(--slc-accent-text); }
    foot since 0.32, so nothing reads it. */
 :root[data-sl-theme="light"] {
   --slc-edge-accent-lmax: 0.59;
-  /* Solaris light-theme glow: balanced for sunlit paper. */
-  --slc-glow: 0.55;
+  /* An accent glow on paper reads at less: 0.35 (Lumen's light value). */
+  --slc-glow: 0.35;
 }
 
 :root[data-sl-theme="high-contrast"] {
@@ -3824,8 +3812,8 @@ a.sl-breadcrumb__item:hover { color: var(--slc-accent-text); }
   padding: var(--sl-space-4, 1rem);
   background-color: var(--slc-sunken);
   background-image:
-    radial-gradient(ellipse 80% 70% at 18% 0%, color-mix(in oklab, var(--slc-accent) calc(var(--slc-glow) * 14%), transparent), transparent 70%),
-    radial-gradient(ellipse 65% 65% at 88% 100%, color-mix(in oklab, var(--slc-accent-depth) calc(var(--slc-glow) * 14%), transparent), transparent 70%);
+    radial-gradient(ellipse 80% 70% at 18% 0%, color-mix(in oklab, var(--slc-accent) calc(var(--slc-glow) * 22%), transparent), transparent 70%),
+    radial-gradient(ellipse 65% 65% at 88% 100%, color-mix(in oklab, var(--slc-accent-depth) calc(var(--slc-glow) * 22%), transparent), transparent 70%);
   border-radius: var(--sl-radius-sm, 6px);
 }
 .sl-card--bezel > .sl-card__caption {
@@ -3853,9 +3841,9 @@ a.sl-breadcrumb__item:hover { color: var(--slc-accent-text); }
    forced-colors, and [data-sl-fx="off"]. */
 .sl-stage {
   background-image:
-    radial-gradient(ellipse 85% 48% at 50% -8%, color-mix(in oklab, var(--slc-accent) calc(var(--slc-glow) * 24%), transparent), transparent 72%),
-    radial-gradient(ellipse 55% 42% at 84% 14%, color-mix(in oklab, var(--slc-accent-depth) calc(var(--slc-glow) * 18%), transparent), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 12% 72%, color-mix(in oklab, var(--slc-accent) calc(var(--slc-glow) * 10%), transparent), transparent 72%);
+    radial-gradient(ellipse 85% 48% at 50% -8%, color-mix(in oklab, var(--slc-accent) calc(var(--slc-glow) * 38%), transparent), transparent 72%),
+    radial-gradient(ellipse 55% 42% at 84% 14%, color-mix(in oklab, var(--slc-accent-depth) calc(var(--slc-glow) * 28%), transparent), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 12% 72%, color-mix(in oklab, var(--slc-accent) calc(var(--slc-glow) * 16%), transparent), transparent 72%);
   background-repeat: no-repeat;
 }
 /* Display P3 wide-gamut uplift (0.47): richer, cleaner Solaris stage blooms
@@ -3863,9 +3851,9 @@ a.sl-breadcrumb__item:hover { color: var(--slc-accent-text); }
 @media (color-gamut: p3) {
   :root:not([data-sl-theme="high-contrast"]) .sl-stage {
     background-image:
-      radial-gradient(ellipse 85% 48% at 50% -8%, color-mix(in oklch, oklch(from var(--slc-accent) l calc(c * 1.16) h) calc(var(--slc-glow) * 26%), transparent), transparent 72%),
-      radial-gradient(ellipse 55% 42% at 84% 14%, color-mix(in oklch, oklch(from var(--slc-accent-depth) l calc(c * 1.16) h) calc(var(--slc-glow) * 20%), transparent), transparent 70%),
-      radial-gradient(ellipse 50% 40% at 12% 72%, color-mix(in oklch, oklch(from var(--slc-accent) l calc(c * 1.12) h) calc(var(--slc-glow) * 11%), transparent), transparent 72%);
+      radial-gradient(ellipse 85% 48% at 50% -8%, color-mix(in oklch, oklch(from var(--slc-accent) l calc(c * 1.16) h) calc(var(--slc-glow) * 42%), transparent), transparent 72%),
+      radial-gradient(ellipse 55% 42% at 84% 14%, color-mix(in oklch, oklch(from var(--slc-accent-depth) l calc(c * 1.16) h) calc(var(--slc-glow) * 32%), transparent), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 12% 72%, color-mix(in oklch, oklch(from var(--slc-accent) l calc(c * 1.12) h) calc(var(--slc-glow) * 18%), transparent), transparent 72%);
   }
   :root:not([data-sl-theme="high-contrast"]) :is(.sl-display-accent, .sl-px) {
     background-image: linear-gradient(

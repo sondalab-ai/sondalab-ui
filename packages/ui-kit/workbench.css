@@ -230,9 +230,6 @@
 }
 .sl-pane[data-lit] {
   background-color: var(--slc-raised);
-  background-image:
-    radial-gradient(ellipse 75% 110px at var(--_sl-lit-x, 34%) 0%, color-mix(in oklab, var(--slc-accent) calc(var(--slc-glow) * 14%), transparent), transparent 75%),
-    radial-gradient(ellipse 52% 90px at 74% 0%, color-mix(in oklab, var(--slc-accent-depth) calc(var(--slc-glow) * 10%), transparent), transparent 75%);
   box-shadow: var(--slc-depth-island), var(--slc-lit-drop);
 }
 /* A pseudo-element above the pane's children, not a layer of its background:
@@ -248,10 +245,8 @@
   z-index: 1;
   height: 2px;
   border-radius: 0 0 2px 2px;
-  background-image: linear-gradient(var(--_sl-seam-dir, 90deg), transparent, var(--slc-seam) 20%, var(--slc-accent-depth) 68%, transparent 95%);
-  box-shadow:
-    0 0 16px 1px color-mix(in srgb, var(--slc-seam) calc(var(--slc-glow) * 85%), transparent),
-    0 4px 24px 1px color-mix(in srgb, var(--slc-accent-depth) calc(var(--slc-glow) * 40%), transparent);
+  background-image: linear-gradient(var(--_sl-seam-dir, 90deg), transparent, var(--slc-seam) 18%, var(--slc-seam) 45%, transparent 92%);
+  box-shadow: 0 0 14px 1px color-mix(in srgb, var(--slc-seam) calc(var(--slc-glow) * 110%), transparent);
   pointer-events: none;
 }
 :where(.sl-pane, .sl-palette):dir(rtl) { --_sl-seam-dir: 270deg; }
@@ -617,8 +612,8 @@ a.sl-statusbar__item { text-decoration: none; }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .sl-palette {
     background-color: color-mix(in srgb, var(--slc-raised) 94%, transparent);
-    -webkit-backdrop-filter: blur(24px) saturate(1.6);
-    backdrop-filter: blur(24px) saturate(1.6);
+    -webkit-backdrop-filter: blur(24px) saturate(1.3);
+    backdrop-filter: blur(24px) saturate(1.3);
   }
 }
 /* Where the user asks for less transparency, the raised rung, opaque. */
@@ -629,19 +624,17 @@ a.sl-statusbar__item { text-decoration: none; }
     backdrop-filter: none;
   }
 }
-/* Solaris (0.47): dual-hue accent -> depth top optical seam on the floating
-   command palette, matching the lit pane's specular language. */
+/* A line of light, not a layer: it glows as Lumen draws it, at 55% wherever
+   --slc-glow is not 0 (Lumen's is the same on both themes). Mirrored right
+   to left. */
 .sl-palette::before {
   content: "";
   position: absolute;
   inset-block-start: 0;
-  inset-inline: 16px 24%;
-  height: 2px;
-  border-radius: 0 0 2px 2px;
-  background-image: linear-gradient(var(--_sl-seam-dir, 90deg), transparent, var(--slc-seam) 18%, var(--slc-accent-depth) 62%, transparent 95%);
-  box-shadow:
-    0 0 14px color-mix(in srgb, var(--slc-seam) calc(65% * min(1, var(--slc-glow) * 1000)), transparent),
-    0 4px 22px color-mix(in srgb, var(--slc-accent-depth) calc(35% * min(1, var(--slc-glow) * 1000)), transparent);
+  inset-inline: 16px 40%;
+  height: 1px;
+  background-image: linear-gradient(var(--_sl-seam-dir, 90deg), var(--slc-seam), transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--slc-seam) calc(55% * min(1, var(--slc-glow) * 1000)), transparent);
   pointer-events: none;
 }
 .sl-palette__head {

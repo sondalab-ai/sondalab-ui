@@ -177,7 +177,7 @@ test("the depth recipes are role-vars built from roles, never a literal colour",
   assert.equal(root.get("--slc-sunken"), "var(--sl-bg-sunken, var(--slc-surface))");
   assert.equal(root.get("--slc-lit"), "var(--sl-border-lit, color-mix(in srgb, white 8%, transparent))");
   assert.equal(root.get("--slc-seam"), "var(--slc-accent-text)");
-  assert.equal(root.get("--slc-glow"), "0.85");
+  assert.equal(root.get("--slc-glow"), "0.5");
   for (const n of DEPTH) {
     const v = root.get(n);
     assert.ok(v, `${n} is declared on :root`);
@@ -223,7 +223,7 @@ test("high contrast trades depth for drawn rings: selection in the accent, a key
   // drawn in the theme's line, as an island's is
   assert.equal(hc.get("--slc-depth-cast"), "0 0 0 1px var(--slc-border)");
   assert.equal(hc.get("--slc-glow"), "0");
-  assert.equal(vars([':root[data-sl-theme="light"]']).get("--slc-glow"), "0.55");
+  assert.equal(vars([':root[data-sl-theme="light"]']).get("--slc-glow"), "0.35");
 });
 
 test("high contrast keeps its rings inside the inversion band, where the band re-declares the recipes", () => {
